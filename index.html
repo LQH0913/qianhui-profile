@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="廖倩慧的个人作品集：电影、舞台编排、舞蹈与现场执行。"
+    />
+    <meta name="theme-color" content="#f6f1e8" />
+    <title>廖倩慧 · QIAN HUI Profile</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Noto+Sans+SC:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./carousel/FlexCarousel.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "./vendor/carousel/react.js",
+          "react-dom/client": "./vendor/carousel/react-dom-client.js",
+          "ogl": "./vendor/carousel/ogl.js"
+        }
+      }
+    </script>
+    <script src="./vendor/gsap.min.js" defer></script>
+    <script src="./vendor/ScrollTrigger.min.js" defer></script>
+    <script src="./vendor/SplitText.min.js" defer></script>
+    <script src="./script.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+    <div class="cursor" aria-hidden="true">
+      <span class="cursor__ring">
+        <span class="cursor__label">VIEW</span>
+      </span>
+      <span class="cursor__dot"></span>
+    </div>
+
+    <header class="site-header">
+      <nav class="site-nav" aria-label="主导航">
+        <button class="wordmark" type="button" data-scroll-to="hero">
+          Qianhui's Profile
+        </button>
+        <button class="nav-text nav-text--work" type="button" data-scroll-to="work">
+          Selected Work
+        </button>
+        <div class="nav-actions">
+          <span class="nav-pills">
+            <button
+              class="nav-pill"
+              type="button"
+              data-nav-section="about"
+              data-scroll-to="about"
+            >
+              <span class="nav-pill__dot" aria-hidden="true"></span>
+              About
+            </button>
+            <button
+              class="nav-pill"
+              type="button"
+              data-nav-section="work"
+              data-scroll-to="work"
+            >
+              <span class="nav-pill__dot" aria-hidden="true"></span>
+              Work
+            </button>
+            <button
+              class="nav-pill"
+              type="button"
+              data-nav-section="contact"
+              data-scroll-to="contact"
+            >
+              <span class="nav-pill__dot" aria-hidden="true"></span>
+              Contact
+            </button>
+          </span>
+        </div>
+      </nav>
+    </header>
+
+    <aside class="page-status" aria-label="页面信息">
+      <span>Based in Chengdu</span>
+      <span aria-hidden="true">·</span>
+      <span>Local time <strong data-local-time>00:00:00</strong></span>
+      <span aria-hidden="true">·</span>
+      <button type="button" class="page-status__scroll" data-scroll-next>
+        scroll ↓
+      </button>
+    </aside>
+
+    <main id="main-content">
+      <section class="hero" id="hero" aria-labelledby="hero-title">
+        <span class="ghost-number ghost-number--hero" aria-hidden="true">00</span>
+
+        <div class="hero__content page-shell">
+          <div class="hero__copy" data-depth-scene data-depth-strength="0.18">
+            <p class="hero__eyebrow reveal-item">
+              <span>Portfolio · 2026</span>
+              <span>Film / Stage / Live</span>
+            </p>
+            <h1 class="hero-title" id="hero-title" aria-label="QIAN HUI Profile">
+              <span class="hero-title__line" aria-hidden="true">
+                <span class="hero-title__plum">QIAN</span>
+                <span class="hero-title__outline">HUI</span>
+              </span>
+              <span class="hero-title__line" aria-hidden="true">
+                <span class="hero-title__outline">Prof</span>
+                <span class="hero-title__gold">ile</span>
+              </span>
+            </h1>
+            <p class="hero__intro reveal-item">
+              你好，我是廖倩慧，电影学本科在读，影像 · 舞台编排 · 现场执行——这里是装着作品与小物件的抽屉。
+            </p>
+            <div class="hero__actions reveal-item">
+              <a class="button button--dark" href="#work" data-cursor="OPEN">
+                看看我的作品
+                <span aria-hidden="true">↘</span>
+              </a>
+              <a class="button button--outline" href="#contact" data-cursor="HELLO">
+                和我联系
+              </a>
+            </div>
+            <div class="hero__notes reveal-item" aria-label="个人方向">
+              <span>影像叙事</span>
+              <span>舞台编排</span>
+              <span>现场执行</span>
+            </div>
+          </div>
+
+          <div
+            class="hero-scene"
+            data-depth-scene
+            data-depth-strength="1"
+            aria-label="作品集倒计时和提示卡"
+          >
+            <span class="scene-backdrop" aria-hidden="true">
+              <span></span>
+              <span></span>
+            </span>
+            <div class="scene-orbit" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+
+            <article class="countdown-card paper-card" data-parallax-card>
+              <span class="paper-tape paper-tape--countdown" aria-hidden="true"></span>
+              <div class="countdown-card__meta">
+                <span class="script-note">( countdown )</span>
+                <span data-countdown-status>距 2026.06.30</span>
+              </div>
+              <p class="countdown-card__date">2026.06.30</p>
+              <div class="countdown-grid" aria-live="polite">
+                <span class="countdown-unit">
+                  <strong data-countdown="days">00</strong><small>天</small>
+                </span>
+                <span class="countdown-unit">
+                  <strong data-countdown="hours">00</strong><small>时</small>
+                </span>
+                <span class="countdown-unit">
+                  <strong data-countdown="minutes">00</strong><small>分</small>
+                </span>
+                <span class="countdown-unit">
+                  <strong data-countdown="seconds">00</strong><small>秒</small>
+                </span>
+              </div>
+              <span class="countdown-card__marker" aria-hidden="true"></span>
+            </article>
+
+            <article class="film-stamp" data-parallax-card>
+              <span class="paper-tape paper-tape--stamp" aria-hidden="true"></span>
+              <div class="film-stamp__frame">
+                <span class="film-glyph" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                </span>
+                <span>Film · 2026</span>
+              </div>
+            </article>
+
+            <aside class="sticky-note" data-parallax-card>
+              <span class="paper-tape paper-tape--note" aria-hidden="true"></span>
+              <span class="sticky-note__index" aria-hidden="true">00 / 04</span>
+              <p>在镜头前与舞台之间来回，把想法编排成画面。</p>
+            </aside>
+
+            <img
+              class="scene-illustration scene-illustration--cat"
+              src="./assets/illustrations/cat-standing.png"
+              width="264"
+              height="254"
+              alt=""
+              decoding="async"
+            />
+
+            <div class="scene-caption" aria-hidden="true">
+              <span>SHOT 00</span>
+              <span>TAKE 01</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section about" id="about" aria-labelledby="about-title">
+        <span class="ghost-number ghost-number--about" aria-hidden="true">01</span>
+        <div class="page-shell">
+          <header class="section-header reveal-section-header">
+            <span class="section-index">( 01 )</span>
+            <h2 id="about-title" class="section-title">About me</h2>
+          </header>
+
+          <div class="about__grid">
+            <div class="about__main">
+              <p class="about__lead reveal-item">
+                我收藏一些剧本、舞步、舞台记忆……也收藏排练厅的灯光、后台的走位单和散场后的空座位。
+              </p>
+              <p class="about__body reveal-item">
+                在电影学课堂与舞台之间来回，我习惯先把想法拆成镜头，再把镜头编排成能被看见的现场。
+              </p>
+
+              <dl class="fact-list reveal-item">
+                <div>
+                  <dt>BASED IN</dt>
+                  <dd>Chengdu</dd>
+                </div>
+                <div>
+                  <dt>DOING</dt>
+                  <dd>电影学本科在读</dd>
+                </div>
+                <div>
+                  <dt>NOW</dt>
+                  <dd>舞台编排 · 影像创作</dd>
+                </div>
+                <div>
+                  <dt>SKILLS</dt>
+                  <dd>爵士舞 · 编排 · 现场执行</dd>
+                </div>
+              </dl>
+
+              <div class="timeline reveal-item">
+                <p class="timeline__label">经历</p>
+                <div class="timeline__track">
+                  <span class="timeline__line" aria-hidden="true"></span>
+                  <article class="timeline__item">
+                    <span class="timeline__node" aria-hidden="true"></span>
+                    <p class="timeline__date">2025–现在</p>
+                    <h3>电影学本科在读</h3>
+                  </article>
+                  <article class="timeline__item">
+                    <span class="timeline__node" aria-hidden="true"></span>
+                    <p class="timeline__date">舞台 · 舞蹈</p>
+                    <h3>爵士舞 · 编排 · 舞室教学</h3>
+                  </article>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="photo-board"
+              data-depth-scene
+              data-depth-strength="0.8"
+              aria-label="个人关键词拼贴"
+            >
+              <img
+                class="scene-illustration scene-illustration--branch"
+                src="./assets/illustrations/branch-leaves.png"
+                width="264"
+                height="254"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+              <figure class="polaroid polaroid--one">
+                <span class="paper-tape paper-tape--polaroid" aria-hidden="true"></span>
+                <div class="polaroid__image polaroid__image--rose">
+                  <span class="polaroid__word">scene</span>
+                </div>
+                <figcaption>film studies</figcaption>
+              </figure>
+              <figure class="polaroid polaroid--two">
+                <span class="paper-tape paper-tape--polaroid" aria-hidden="true"></span>
+                <div class="polaroid__image polaroid__image--sage">
+                  <span class="polaroid__word">move</span>
+                </div>
+                <figcaption>on stage</figcaption>
+              </figure>
+              <figure class="polaroid polaroid--three">
+                <span class="paper-tape paper-tape--polaroid" aria-hidden="true"></span>
+                <div class="polaroid__image polaroid__image--milk">
+                  <span class="polaroid__word">live</span>
+                </div>
+                <figcaption>live event</figcaption>
+              </figure>
+              <p class="photo-board__caption">
+                <span class="script-note">( keep moving )</span>
+                从课堂到现场，每一格都在继续显影。
+              </p>
+              <img
+                class="scene-illustration scene-illustration--plant"
+                src="./assets/illustrations/plant-stand.png"
+                width="264"
+                height="254"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section work" id="work" aria-labelledby="work-title">
+        <span class="ghost-number ghost-number--work" aria-hidden="true">02</span>
+        <div class="page-shell">
+          <header class="section-header reveal-section-header">
+            <span class="section-index">( 02 )</span>
+            <h2 id="work-title" class="section-title">Selected Work</h2>
+          </header>
+
+          <div
+            class="arch-showcase"
+            data-film-preset="portra-400"
+            data-film-prompt="shot on Kodak Portra 400 35mm color negative film, film scan, organic fine grain, soft highlight halation, lifted blacks, muted color, gentle vignette, subtle warm light leak, slight film dust, analog lens, no digital sharpness, 24fps film motion"
+          >
+            <div class="arch-showcase__intro">
+              <p class="script-note">( arch archive / film scan )</p>
+              <h3>Three studies in silver, skin and light.</h3>
+              <p>
+                让画面在档案里慢慢显影。24 fps、Portra 400 的柔和颗粒，留一点不抢戏的暖色漏光。
+              </p>
+            </div>
+            <div class="arch-showcase__stage">
+              <div class="arch-showcase__film">
+                <span class="arch-showcase__halation" aria-hidden="true"></span>
+                <span class="arch-showcase__leak" aria-hidden="true"></span>
+                <div id="arch-carousel-root" aria-live="polite"></div>
+              </div>
+              <p class="arch-showcase__spec">
+                <span>KODAK PORTRA 400 / 35MM</span>
+                <span>CREATIVE 0.62 · REFERENCE 0.70 · 24FPS</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="work__grid">
+            <div
+              class="contact-sheet-wrap"
+              data-depth-scene
+              data-depth-strength="0.72"
+            >
+              <img
+                class="scene-illustration scene-illustration--radio"
+                src="./assets/illustrations/radio-music.png"
+                width="264"
+                height="254"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="contact-sheet" aria-label="作品视频预览">
+                <div class="film-strip__holes" aria-hidden="true"></div>
+                <div class="contact-sheet__heading">
+                  <span>SELECTED REEL</span>
+                  <span data-work-count>3 个片段</span>
+                </div>
+
+                <div class="work-video-deck">
+                  <section class="work-video-set" data-work-set="0" aria-label="自剪 Vlog 视频">
+                    <header class="work-video-set__header">
+                      <span class="work-video-set__no">01</span>
+                      <div>
+                        <h3>自剪 Vlog</h3>
+                        <p>Self-edited Vlogs · 把日常剪成有呼吸的片段。</p>
+                      </div>
+                    </header>
+                    <div class="work-video-grid">
+                      <figure
+                        class="work-video-card"
+                        data-video="/assets/videos/vlog/5083022dc710c2c64c94fdd7ced679e8.mp4"
+                        data-video-title="自剪 Vlog 片段 1"
+                        data-cursor="PLAY"
+                        tabindex="0"
+                        role="button"
+                        aria-label="打开视频：自剪 Vlog 片段 1"
+                      >
+                        <div class="poster-wrap" aria-hidden="true">
+                          <span class="poster poster--vlog">
+                            <span class="poster__type">VLOG</span>
+                            <span class="poster__no">01</span>
+                            <span class="poster__line"></span>
+                          </span>
+                          <video class="hover-preview" muted loop playsinline preload="none">
+                            <source src="" type="video/mp4" />
+                          </video>
+                          <span class="play-icon"><span>▶</span><small>PLAY</small></span>
+                        </div>
+                        <figcaption>VLOG / 01 · 日常切片</figcaption>
+                      </figure>
+                      <figure
+                        class="work-video-card"
+                        data-video="/assets/videos/vlog/b4b69de0d01154af750a585e4e4e122c.mp4"
+                        data-video-title="自剪 Vlog 片段 2"
+                        data-cursor="PLAY"
+                        tabindex="0"
+                        role="button"
+                        aria-label="打开视频：自剪 Vlog 片段 2"
+                      >
+                        <div class="poster-wrap" aria-hidden="true">
+                          <span class="poster poster--vlog">
+                            <span class="poster__type">VLOG</span>
+                            <span class="poster__no">02</span>
+                            <span class="poster__line"></span>
+                          </span>
+                          <video class="hover-preview" muted loop playsinline preload="none">
+                            <source src="" type="video/mp4" />
+                          </video>
+                          <span class="play-icon"><span>▶</span><small>PLAY</small></span>
+                        </div>
+                        <figcaption>VLOG / 02 · 生活留影</figcaption>
+                      </figure>
+                      <figure
+                        class="work-video-card"
+                        data-video="/assets/videos/vlog/e697442262cc20fcbe8a1500ed203c15.mp4"
+                        data-video-title="自剪 Vlog 片段 3"
+                        data-cursor="PLAY"
+                        tabindex="0"
+                        role="button"
+                        aria-label="打开视频：自剪 Vlog 片段 3"
+                      >
+                        <div class="poster-wrap" aria-hidden="true">
+                          <span class="poster poster--vlog">
+                            <span class="poster__type">VLOG</span>
+                            <span class="poster__no">03</span>
+                            <span class="poster__line"></span>
+                          </span>
+                          <video class="hover-preview" muted loop playsinline preload="none">
+                            <source src="" type="video/mp4" />
+                          </video>
+                          <span class="play-icon"><span>▶</span><small>PLAY</small></span>
+                        </div>
+                        <figcaption>VLOG / 03 · 情绪转场</figcaption>
+                      </figure>
+                    </div>
+                  </section>
+
+                  <section
+                    class="work-video-set"
+                    data-work-set="1"
+                    aria-label="自制 AI 短剧视频"
+                    hidden
+                  >
+                    <header class="work-video-set__header">
+                      <span class="work-video-set__no">02</span>
+                      <div>
+                        <h3>自制 AI 短剧</h3>
+                        <p>AI Short Drama · 用生成影像搭起一个小小剧场。</p>
+                      </div>
+                    </header>
+                    <div class="work-video-grid">
+                      <figure
+                        class="work-video-card"
+                        data-video="/assets/videos/ai-drama/3a6a25f1cd39fdec92ae276d5ca5b076.mp4"
+                        data-video-title="自制 AI 短剧"
+                        data-cursor="PLAY"
+                        tabindex="0"
+                        role="button"
+                        aria-label="打开视频：自制 AI 短剧"
+                      >
+                        <div class="poster-wrap" aria-hidden="true">
+                          <span class="poster poster--ai">
+                            <span class="poster__type">AI FILM</span>
+                            <span class="poster__no">01</span>
+                            <span class="poster__line"></span>
+                          </span>
+                          <video class="hover-preview" muted loop playsinline preload="none">
+                            <source src="" type="video/mp4" />
+                          </video>
+                          <span class="play-icon"><span>▶</span><small>PLAY</small></span>
+                        </div>
+                        <figcaption>AI FILM / 01 · 纸上故事成形</figcaption>
+                      </figure>
+                    </div>
+                  </section>
+
+                  <section
+                    class="work-video-set"
+                    data-work-set="2"
+                    aria-label="舞台表演视频"
+                    hidden
+                  >
+                    <header class="work-video-set__header">
+                      <span class="work-video-set__no">03</span>
+                      <div>
+                        <h3>舞台表演</h3>
+                        <p>Stage Performance · 灯光亮起，让身体接住节拍。</p>
+                      </div>
+                    </header>
+                    <div class="work-video-grid">
+                      <figure
+                        class="work-video-card"
+                        data-video="/assets/videos/stage/674fe209d3986a5aed9321c93b22591a.mp4"
+                        data-video-title="舞台表演片段 1"
+                        data-cursor="PLAY"
+                        tabindex="0"
+                        role="button"
+                        aria-label="打开视频：舞台表演片段 1"
+                      >
+                        <div class="poster-wrap" aria-hidden="true">
+                          <span class="poster poster--stage">
+                            <span class="poster__type">STAGE</span>
+                            <span class="poster__no">01</span>
+                            <span class="poster__line"></span>
+                          </span>
+                          <video class="hover-preview" muted loop playsinline preload="none">
+                            <source src="" type="video/mp4" />
+                          </video>
+                          <span class="play-icon"><span>▶</span><small>PLAY</small></span>
+                        </div>
+                        <figcaption>STAGE / 01 · 开场</figcaption>
+                      </figure>
+                      <figure
+                        class="work-video-card"
+                        data-video="/assets/videos/stage/c9daf05f67a16042e5b564dd918a67d6.mp4"
+                        data-video-title="舞台表演片段 2"
+                        data-cursor="PLAY"
+                        tabindex="0"
+                        role="button"
+                        aria-label="打开视频：舞台表演片段 2"
+                      >
+                        <div class="poster-wrap" aria-hidden="true">
+                          <span class="poster poster--stage">
+                            <span class="poster__type">STAGE</span>
+                            <span class="poster__no">02</span>
+                            <span class="poster__line"></span>
+                          </span>
+                          <video class="hover-preview" muted loop playsinline preload="none">
+                            <source src="" type="video/mp4" />
+                          </video>
+                          <span class="play-icon"><span>▶</span><small>PLAY</small></span>
+                        </div>
+                        <figcaption>STAGE / 02 · 队形</figcaption>
+                      </figure>
+                      <figure
+                        class="work-video-card"
+                        data-video="/assets/videos/stage/ebc349c59dff0c6912ee6feb2f7aa32c.mp4"
+                        data-video-title="舞台表演片段 3"
+                        data-cursor="PLAY"
+                        tabindex="0"
+                        role="button"
+                        aria-label="打开视频：舞台表演片段 3"
+                      >
+                        <div class="poster-wrap" aria-hidden="true">
+                          <span class="poster poster--stage">
+                            <span class="poster__type">STAGE</span>
+                            <span class="poster__no">03</span>
+                            <span class="poster__line"></span>
+                          </span>
+                          <video class="hover-preview" muted loop playsinline preload="none">
+                            <source src="" type="video/mp4" />
+                          </video>
+                          <span class="play-icon"><span>▶</span><small>PLAY</small></span>
+                        </div>
+                        <figcaption>STAGE / 03 · 节拍</figcaption>
+                      </figure>
+                      <figure
+                        class="work-video-card"
+                        data-video="/assets/videos/stage/fc85cd497daa1719f5fd988c55bcdfd7.mp4"
+                        data-video-title="舞台表演片段 4"
+                        data-cursor="PLAY"
+                        tabindex="0"
+                        role="button"
+                        aria-label="打开视频：舞台表演片段 4"
+                      >
+                        <div class="poster-wrap" aria-hidden="true">
+                          <span class="poster poster--stage">
+                            <span class="poster__type">STAGE</span>
+                            <span class="poster__no">04</span>
+                            <span class="poster__line"></span>
+                          </span>
+                          <video class="hover-preview" muted loop playsinline preload="none">
+                            <source src="" type="video/mp4" />
+                          </video>
+                          <span class="play-icon"><span>▶</span><small>PLAY</small></span>
+                        </div>
+                        <figcaption>STAGE / 04 · 谢幕</figcaption>
+                      </figure>
+                    </div>
+                  </section>
+
+                  <section
+                    class="work-video-set"
+                    data-work-set="3"
+                    aria-label="舞蹈教学与队形设计视频"
+                    hidden
+                  >
+                    <header class="work-video-set__header">
+                      <span class="work-video-set__no">04</span>
+                      <div>
+                        <h3>舞蹈教学与队形设计</h3>
+                        <p>Dance Teaching · 把动作拆开，再让每个人一起完成。</p>
+                      </div>
+                    </header>
+                    <div class="work-video-grid">
+                      <figure
+                        class="work-video-card"
+                        data-video="/assets/videos/dance/1646fb38aac9b8e89321fdf22590952a.mp4"
+                        data-video-title="舞蹈教学片段 1"
+                        data-cursor="PLAY"
+                        tabindex="0"
+                        role="button"
+                        aria-label="打开视频：舞蹈教学片段 1"
+                      >
+                        <div class="poster-wrap" aria-hidden="true">
+                          <span class="poster poster--dance">
+                            <span class="poster__type">DANCE</span>
+                            <span class="poster__no">01</span>
+                            <span class="poster__line"></span>
+                          </span>
+                          <video class="hover-preview" muted loop playsinline preload="none">
+                            <source src="" type="video/mp4" />
+                          </video>
+                          <span class="play-icon"><span>▶</span><small>PLAY</small></span>
+                        </div>
+                        <figcaption>DANCE / 01 · 动作拆解</figcaption>
+                      </figure>
+                      <figure
+                        class="work-video-card"
+                        data-video="/assets/videos/dance/49cf9ebf8f7be0208df269a763a7b4d7.mp4"
+                        data-video-title="舞蹈教学片段 2"
+                        data-cursor="PLAY"
+                        tabindex="0"
+                        role="button"
+                        aria-label="打开视频：舞蹈教学片段 2"
+                      >
+                        <div class="poster-wrap" aria-hidden="true">
+                          <span class="poster poster--dance">
+                            <span class="poster__type">DANCE</span>
+                            <span class="poster__no">02</span>
+                            <span class="poster__line"></span>
+                          </span>
+                          <video class="hover-preview" muted loop playsinline preload="none">
+                            <source src="" type="video/mp4" />
+                          </video>
+                          <span class="play-icon"><span>▶</span><small>PLAY</small></span>
+                        </div>
+                        <figcaption>DANCE / 02 · 节奏练习</figcaption>
+                      </figure>
+                      <figure
+                        class="work-video-card"
+                        data-video="/assets/videos/dance/90c3ac000e57845e8d2b2bfb7623aa8c.mp4"
+                        data-video-title="舞蹈教学片段 3"
+                        data-cursor="PLAY"
+                        tabindex="0"
+                        role="button"
+                        aria-label="打开视频：舞蹈教学片段 3"
+                      >
+                        <div class="poster-wrap" aria-hidden="true">
+                          <span class="poster poster--dance">
+                            <span class="poster__type">DANCE</span>
+                            <span class="poster__no">03</span>
+                            <span class="poster__line"></span>
+                          </span>
+                          <video class="hover-preview" muted loop playsinline preload="none">
+                            <source src="" type="video/mp4" />
+                          </video>
+                          <span class="play-icon"><span>▶</span><small>PLAY</small></span>
+                        </div>
+                        <figcaption>DANCE / 03 · 队形走位</figcaption>
+                      </figure>
+                      <figure
+                        class="work-video-card"
+                        data-video="/assets/videos/dance/bba8ec096c5c38152205cdbe60b79e6c.mp4"
+                        data-video-title="舞蹈教学片段 4"
+                        data-cursor="PLAY"
+                        tabindex="0"
+                        role="button"
+                        aria-label="打开视频：舞蹈教学片段 4"
+                      >
+                        <div class="poster-wrap" aria-hidden="true">
+                          <span class="poster poster--dance">
+                            <span class="poster__type">DANCE</span>
+                            <span class="poster__no">04</span>
+                            <span class="poster__line"></span>
+                          </span>
+                          <video class="hover-preview" muted loop playsinline preload="none">
+                            <source src="" type="video/mp4" />
+                          </video>
+                          <span class="play-icon"><span>▶</span><small>PLAY</small></span>
+                        </div>
+                        <figcaption>DANCE / 04 · 分组排练</figcaption>
+                      </figure>
+                      <figure
+                        class="work-video-card"
+                        data-video="/assets/videos/dance/d26d24d2993f65d2562d170936f6af86.mp4"
+                        data-video-title="舞蹈教学片段 5"
+                        data-cursor="PLAY"
+                        tabindex="0"
+                        role="button"
+                        aria-label="打开视频：舞蹈教学片段 5"
+                      >
+                        <div class="poster-wrap" aria-hidden="true">
+                          <span class="poster poster--dance">
+                            <span class="poster__type">DANCE</span>
+                            <span class="poster__no">05</span>
+                            <span class="poster__line"></span>
+                          </span>
+                          <video class="hover-preview" muted loop playsinline preload="none">
+                            <source src="" type="video/mp4" />
+                          </video>
+                          <span class="play-icon"><span>▶</span><small>PLAY</small></span>
+                        </div>
+                        <figcaption>DANCE / 05 · 细节纠正</figcaption>
+                      </figure>
+                      <figure
+                        class="work-video-card"
+                        data-video="/assets/videos/dance/d31028f9083fe80f73f4be6ca7b15562.mp4"
+                        data-video-title="舞蹈教学片段 6"
+                        data-cursor="PLAY"
+                        tabindex="0"
+                        role="button"
+                        aria-label="打开视频：舞蹈教学片段 6"
+                      >
+                        <div class="poster-wrap" aria-hidden="true">
+                          <span class="poster poster--dance">
+                            <span class="poster__type">DANCE</span>
+                            <span class="poster__no">06</span>
+                            <span class="poster__line"></span>
+                          </span>
+                          <video class="hover-preview" muted loop playsinline preload="none">
+                            <source src="" type="video/mp4" />
+                          </video>
+                          <span class="play-icon"><span>▶</span><small>PLAY</small></span>
+                        </div>
+                        <figcaption>DANCE / 06 · 完整串排</figcaption>
+                      </figure>
+                      <figure
+                        class="work-video-card"
+                        data-video="/assets/videos/dance/ebfbd2bad22591c0bb58cca8c465ba73.mp4"
+                        data-video-title="舞蹈教学片段 7"
+                        data-cursor="PLAY"
+                        tabindex="0"
+                        role="button"
+                        aria-label="打开视频：舞蹈教学片段 7"
+                      >
+                        <div class="poster-wrap" aria-hidden="true">
+                          <span class="poster poster--dance">
+                            <span class="poster__type">DANCE</span>
+                            <span class="poster__no">07</span>
+                            <span class="poster__line"></span>
+                          </span>
+                          <video class="hover-preview" muted loop playsinline preload="none">
+                            <source src="" type="video/mp4" />
+                          </video>
+                          <span class="play-icon"><span>▶</span><small>PLAY</small></span>
+                        </div>
+                        <figcaption>DANCE / 07 · 舞台呈现</figcaption>
+                      </figure>
+                    </div>
+                  </section>
+                </div>
+                <div class="film-strip__holes" aria-hidden="true"></div>
+              </div>
+              <p class="work__caption">
+                <span class="script-note">( contact sheet )</span>
+                <span data-work-caption aria-live="polite">
+                  01 / 自剪 Vlog · 收集日常，也重新安排它们的呼吸。
+                </span>
+              </p>
+            </div>
+
+            <div class="work-list-wrap">
+              <p class="work-list__hint">选择项目，预览作品视频</p>
+              <ol class="work-list">
+                <li>
+                  <button
+                    class="work-row is-selected"
+                    type="button"
+                    data-work-index="0"
+                    data-cursor="PREVIEW"
+                  >
+                    <span class="work-row__no">01</span>
+                    <span class="work-row__name">
+                      自剪 Vlog
+                      <small>Self-edited Vlogs</small>
+                    </span>
+                    <span class="work-row__meta">Video · 2026 · 3 clips</span>
+                    <span class="work-row__arrow" aria-hidden="true">↗</span>
+                  </button>
+                </li>
+                <li>
+                  <button class="work-row" type="button" data-work-index="1" data-cursor="PREVIEW">
+                    <span class="work-row__no">02</span>
+                    <span class="work-row__name">
+                      自制 AI 短剧
+                      <small>AI Short Drama</small>
+                    </span>
+                    <span class="work-row__meta">AI Film · 2026 · 1 clip</span>
+                    <span class="work-row__arrow" aria-hidden="true">↗</span>
+                  </button>
+                </li>
+                <li>
+                  <button class="work-row" type="button" data-work-index="2" data-cursor="PREVIEW">
+                    <span class="work-row__no">03</span>
+                    <span class="work-row__name">
+                      舞台表演
+                      <small>Stage Performance</small>
+                    </span>
+                    <span class="work-row__meta">Stage · 2025 · 4 clips</span>
+                    <span class="work-row__arrow" aria-hidden="true">↗</span>
+                  </button>
+                </li>
+                <li>
+                  <button class="work-row" type="button" data-work-index="3" data-cursor="PREVIEW">
+                    <span class="work-row__no">04</span>
+                    <span class="work-row__name">
+                      舞蹈教学与队形设计
+                      <small>Dance Teaching</small>
+                    </span>
+                    <span class="work-row__meta">Dance · 2025 · 7 clips</span>
+                    <span class="work-row__arrow" aria-hidden="true">↗</span>
+                  </button>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section skills" id="skills" aria-labelledby="skills-title">
+        <span class="ghost-number ghost-number--skills" aria-hidden="true">03</span>
+        <img
+          class="section-illustration section-illustration--candle"
+          src="./assets/illustrations/candle-blue-stars.png"
+          width="264"
+          height="254"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        <img
+          class="section-illustration section-illustration--vase"
+          src="./assets/illustrations/vase-pink-berries.png"
+          width="264"
+          height="254"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="page-shell">
+          <header class="section-header reveal-section-header">
+            <span class="section-index">( 03 )</span>
+            <h2 id="skills-title" class="section-title">Skills &amp; Tags</h2>
+          </header>
+
+          <div
+            class="skills__grid"
+            data-depth-scene
+            data-depth-strength="0.42"
+          >
+            <article class="skill-card" data-tilt>
+              <span class="paper-tape paper-tape--skill" aria-hidden="true"></span>
+              <div class="skill-card__heading">
+                <span class="skill-card__mark">策</span>
+                <h3>创作与策划</h3>
+              </div>
+              <ul class="tag-list" aria-label="创作与策划技能">
+                <li tabindex="0">剧本构思</li>
+                <li tabindex="0">分镜设计</li>
+                <li tabindex="0">文案撰写</li>
+                <li tabindex="0">方案统筹</li>
+              </ul>
+            </article>
+
+            <article class="skill-card" data-tilt>
+              <span class="paper-tape paper-tape--skill" aria-hidden="true"></span>
+              <div class="skill-card__heading">
+                <span class="skill-card__mark">舞</span>
+                <h3>舞台与舞蹈</h3>
+              </div>
+              <ul class="tag-list" aria-label="舞台与舞蹈技能">
+                <li tabindex="0">爵士舞</li>
+                <li tabindex="0">舞台编排</li>
+                <li tabindex="0">舞室教学</li>
+                <li tabindex="0">跆拳道竞技</li>
+              </ul>
+            </article>
+
+            <article class="skill-card" data-tilt>
+              <span class="paper-tape paper-tape--skill" aria-hidden="true"></span>
+              <div class="skill-card__heading">
+                <span class="skill-card__mark">协</span>
+                <h3>执行与协作</h3>
+              </div>
+              <ul class="tag-list" aria-label="执行与协作技能">
+                <li tabindex="0">活动执行</li>
+                <li tabindex="0">现场统筹</li>
+                <li tabindex="0">快速学习</li>
+                <li tabindex="0">英语沟通</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section contact" id="contact" aria-labelledby="contact-title">
+        <span class="ghost-number ghost-number--contact" aria-hidden="true">04</span>
+        <div class="page-shell">
+          <div
+            class="contact-card reveal-contact"
+            data-depth-scene
+            data-depth-strength="0.34"
+          >
+            <img
+              class="scene-illustration scene-illustration--mug"
+              src="./assets/illustrations/mug-blue-trees.png"
+              width="264"
+              height="254"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+            <img
+              class="scene-illustration scene-illustration--contact-plant"
+              src="./assets/illustrations/plant-blue-pot.png"
+              width="264"
+              height="254"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+            <span class="paper-tape paper-tape--contact" aria-hidden="true"></span>
+            <p class="section-index">( 04 ) · Let's make something</p>
+            <h2 id="contact-title" class="contact-card__title">
+              想聊聊合作<br />或实习机会？
+            </h2>
+            <p class="contact-card__copy">
+              无论是影视项目、舞台编排还是活动执行，都欢迎通过下面的方式找到我。
+            </p>
+            <a
+              class="button button--dark contact-card__button"
+              href="mailto:3215299318@qq.com"
+              data-cursor="WRITE"
+              aria-label="发送邮件至 3215299318@qq.com"
+            >
+              <span class="mail-mark" aria-hidden="true"></span>
+              发送邮件
+            </a>
+            <div class="contact-links" aria-label="其他联系方式">
+              <button
+                type="button"
+                data-copy-wechat="L_1205071024"
+                aria-label="复制微信号 L_1205071024"
+                title="点击复制微信号"
+              >
+                微信 · L_1205071024
+              </button>
+              <span aria-hidden="true">/</span>
+              <button type="button" data-placeholder="小红书主页待补充">小红书</button>
+              <span aria-hidden="true">/</span>
+              <button type="button" data-placeholder="简历文件待补充">简历下载</button>
+            </div>
+            <span class="contact-card__corner contact-card__corner--a" aria-hidden="true"></span>
+            <span class="contact-card__corner contact-card__corner--b" aria-hidden="true"></span>
+          </div>
+
+          <footer class="site-footer">
+            <span>© 2026 廖倩慧 · Profile 2026</span>
+            <span>Film / Stage / Live</span>
+            <button type="button" data-scroll-to="hero">Back to top ↑</button>
+          </footer>
+        </div>
+      </section>
+    </main>
+
+    <div
+      class="video-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-labelledby="video-modal-title"
+      tabindex="-1"
+    >
+      <div class="modal-inner">
+        <div class="video-modal__heading">
+          <h2 id="video-modal-title">Selected Work · Playback</h2>
+          <p><kbd>Space</kbd> 播放 / 暂停 · <kbd>Esc</kbd> 关闭</p>
+        </div>
+        <button class="close-btn" type="button" aria-label="关闭视频播放器">
+          ×
+        </button>
+        <video controls preload="none" playsinline>
+          <source src="" type="video/mp4" />
+        </video>
+      </div>
+    </div>
+
+    <div class="toast" role="status" aria-live="polite" aria-atomic="true">
+      <span data-toast-text></span>
+    </div>
+    <script type="module" src="./carousel/FlexCarousel.js"></script>
+  </body>
+</html>
