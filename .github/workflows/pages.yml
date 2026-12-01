@@ -32,10 +32,35 @@ jobs:
       - name: Verify media references
         run: node .github/scripts/verify-media.mjs
 
+      - name: Prepare web-optimized media
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          rsync -a \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='_deploy-*' \
+            --exclude='_site' \
+            --exclude='.tools' \
+            --exclude='assets/videos' \
+            --exclude='preview' \
+            ./ _site/
+          mkdir -p _site/assets/videos
+          while IFS= read -r -d '' video; do
+            relative="${video#assets/videos/}"
+            mkdir -p "_site/assets/videos/$(dirname "$relative")"
+            ffmpeg -hide_banner -loglevel error -y -i "$video" \
+              -vf "scale=w='min(1280,iw)':h='min(720,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2" \
+              -c:v libx264 -preset veryfast -crf 28 -maxrate 2500k -bufsize 5000k \
+              -profile:v main -level 4.0 -pix_fmt yuv420p -movflags +faststart \
+              -c:a aac -b:a 96k "_site/assets/videos/$relative"
+          done < <(find assets/videos -type f -name '*.mp4' -print0)
+          du -sh assets/videos _site/assets/videos
+
       - name: Upload website
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: .
+          path: _site
 
       - name: Deploy website
         id: deployment
