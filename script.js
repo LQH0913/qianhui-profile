@@ -253,23 +253,32 @@
     card?.classList.remove("is-previewing");
   }
 
-  function waitForVideoMetadata(video) {
+  function waitForVideoMetadata(video, timeoutMs = 20000) {
     return new Promise((resolve) => {
       if (video.readyState >= HTMLMediaElement.HAVE_METADATA) {
-        resolve();
+        resolve(true);
         return;
       }
 
-      const finish = () => {
-        video.removeEventListener("loadedmetadata", finish);
-        video.removeEventListener("error", finish);
-        video.removeEventListener("emptied", finish);
-        resolve();
+      let settled = false;
+      let timeout;
+      const finish = (ready) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timeout);
+        video.removeEventListener("loadedmetadata", onMetadata);
+        video.removeEventListener("error", onError);
+        video.removeEventListener("emptied", onEmptied);
+        resolve(ready);
       };
 
-      video.addEventListener("loadedmetadata", finish);
-      video.addEventListener("error", finish);
-      video.addEventListener("emptied", finish);
+      const onMetadata = () => finish(true);
+      const onError = () => finish(false);
+      const onEmptied = () => finish(false);
+      timeout = window.setTimeout(() => finish(false), timeoutMs);
+      video.addEventListener("loadedmetadata", onMetadata);
+      video.addEventListener("error", onError);
+      video.addEventListener("emptied", onEmptied);
     });
   }
 
@@ -277,16 +286,39 @@
     source.src = videoSrc;
     const metadataReady = waitForVideoMetadata(video);
     video.load();
-    await metadataReady;
+    const restoreMuted = video.muted;
+    video.muted = true;
+    let playbackError = null;
+    const playback = video.play().catch((error) => {
+      playbackError = error;
+      return false;
+    });
+    const hasMetadata = await metadataReady;
 
-    if (!isActive() || !source.getAttribute("src")) return false;
-
-    try {
-      await video.play();
-      return true;
-    } catch {
+    if (!isActive() || !source.getAttribute("src") || !hasMetadata) {
+      video.pause();
+      video.muted = restoreMuted;
       return false;
     }
+
+    let playing = await playback;
+    if (!playing && isActive()) {
+      try {
+        video.muted = true;
+        await video.play();
+        playing = true;
+        playbackError = null;
+      } catch (error) {
+        playbackError = error;
+      }
+    }
+    if (!playing || playbackError) {
+      video.muted = restoreMuted;
+      console.warn("Video playback was blocked or failed.", playbackError);
+      return false;
+    }
+    video.muted = restoreMuted;
+    return true;
   }
 
   function initVideoPlayer() {
@@ -330,7 +362,15 @@
         modalSource,
         videoSrc,
         () => request === modalRequest && modal.classList.contains("open"),
-      );
+      ).then((playing) => {
+        if (
+          !playing &&
+          request === modalRequest &&
+          modal.classList.contains("open")
+        ) {
+          showToast("视频暂未开始播放，请稍后重试或使用播放器控件。");
+        }
+      });
     };
 
     const closeModal = () => {
