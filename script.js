@@ -462,9 +462,10 @@
 
   const workProjects = [
     {
-      caption: "01 / 自剪 Vlog · 收集日常，也重新安排它们的呼吸。",
-      rotation: -3.3,
-      clipCount: 3,
+      caption:
+        "01 / 《同屋日常》原创慢生活观察类综艺策划 · 关注不同表达方式下的日常相处、生活体验与情感交流。",
+      rotation: -2.1,
+      clipCount: 0,
     },
     {
       caption: "02 / 自制 AI 短剧 · 用生成影像搭起一个小小剧场。",
@@ -472,12 +473,17 @@
       clipCount: 1,
     },
     {
-      caption: "03 / 舞台表演 · 灯光亮起，让身体接住每一个节拍。",
+      caption: "03 / 自剪 Vlog · 收集日常，也重新安排它们的呼吸。",
+      rotation: -3.3,
+      clipCount: 3,
+    },
+    {
+      caption: "04 / 舞台表演 · 灯光亮起，让身体接住每一个节拍。",
       rotation: -3.8,
       clipCount: 4,
     },
     {
-      caption: "04 / 舞蹈教学与队形设计 · 把动作整理成清晰结构，再让每个人一起完成。",
+      caption: "05 / 舞蹈教学与队形设计 · 把动作整理成清晰结构，再让每个人一起完成。",
       rotation: -2.4,
       clipCount: 7,
     },
