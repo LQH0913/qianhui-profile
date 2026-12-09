@@ -268,17 +268,14 @@
         window.clearTimeout(timeout);
         video.removeEventListener("loadedmetadata", onMetadata);
         video.removeEventListener("error", onError);
-        video.removeEventListener("emptied", onEmptied);
         resolve(ready);
       };
 
       const onMetadata = () => finish(true);
       const onError = () => finish(false);
-      const onEmptied = () => finish(false);
       timeout = window.setTimeout(() => finish(false), timeoutMs);
       video.addEventListener("loadedmetadata", onMetadata);
       video.addEventListener("error", onError);
-      video.addEventListener("emptied", onEmptied);
     });
   }
 
