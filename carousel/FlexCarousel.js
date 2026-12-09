@@ -692,7 +692,9 @@ const FlexCarousel = ({
         dispose: () => {}
       };
       const image = new Image();
-      image.crossOrigin = 'anonymous';
+      if (new URL(item.src, window.location.href).origin !== window.location.origin) {
+        image.crossOrigin = 'anonymous';
+      }
       image.decoding = 'async';
       image.onload = () => {
         if (!alive || !slots.includes(slot)) return;
