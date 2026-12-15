@@ -21,7 +21,7 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Noto+Sans+SC:wght@400;500;700;900&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=20261214-roommates-preview" />
+    <link rel="stylesheet" href="./styles.css?v=20261215-roommates-trailer" />
     <link rel="stylesheet" href="./carousel/FlexCarousel.css" />
     <script type="importmap">
       {
@@ -35,7 +35,7 @@
     <script src="./vendor/gsap.min.js" defer></script>
     <script src="./vendor/ScrollTrigger.min.js" defer></script>
     <script src="./vendor/SplitText.min.js" defer></script>
-    <script src="./script.js?v=20261214-roommates-preview" defer></script>
+    <script src="./script.js?v=20261215-roommates-trailer" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -393,6 +393,86 @@
                         </p>
                       </div>
                     </header>
+                    <article
+                      class="roommates-trailer"
+                      data-roommates-trailer
+                      aria-labelledby="roommates-trailer-title"
+                    >
+                      <div class="roommates-trailer__intro">
+                        <p class="roommates-trailer__eyebrow">
+                          TRAILER · ROOMMATES, EVERYDAY
+                        </p>
+                        <h4 id="roommates-trailer-title">
+                          《同屋日常》——项目预告片
+                        </h4>
+                        <p
+                          class="roommates-trailer__description"
+                          id="roommates-trailer-description"
+                        >
+                          一档以真实共同生活为基础的纪实观察类慢综艺。通过不同生命经历的人共同生活的21天，观察理解、陪伴与关系的建立，探索人与人之间如何真正看见彼此。
+                        </p>
+                      </div>
+                      <div class="roommates-trailer__frame">
+                        <video
+                          class="roommates-trailer__video"
+                          data-trailer-video
+                          controls
+                          preload="none"
+                          playsinline
+                          poster="./assets/videos/roommates-daily/roommates-daily-trailer-poster.webp"
+                          width="1920"
+                          height="1080"
+                          aria-label="《同屋日常》项目预告片"
+                          aria-describedby="roommates-trailer-description"
+                        >
+                          <source
+                            media="(max-width: 640px)"
+                            data-src="./assets/videos/roommates-daily/roommates-daily-trailer-720p.mp4"
+                            type="video/mp4"
+                          />
+                          <source
+                            data-src="./assets/videos/roommates-daily/roommates-daily-trailer-1080p.mp4"
+                            type="video/mp4"
+                          />
+                          当前浏览器不支持 HTML5 视频播放，请升级浏览器后重试。
+                        </video>
+                        <button
+                          class="roommates-trailer__overlay"
+                          type="button"
+                          data-trailer-play
+                          data-cursor="PLAY"
+                          aria-label="播放《同屋日常》项目预告片"
+                        >
+                          <span
+                            class="roommates-trailer__play-icon"
+                            aria-hidden="true"
+                          >
+                            <span>▶</span>
+                          </span>
+                          <span class="roommates-trailer__play-copy">
+                            <strong data-trailer-label>播放项目预告片</strong>
+                            <small>02:09 · 16:9 · 高清播放</small>
+                          </span>
+                          <span
+                            class="roommates-trailer__tag"
+                            aria-hidden="true"
+                          >
+                            PROJECT TRAILER · 01
+                          </span>
+                        </button>
+                      </div>
+                      <div class="roommates-trailer__meta">
+                        <span>02:09 / 16:9 / 1080P</span>
+                        <button
+                          type="button"
+                          data-trailer-fullscreen
+                          data-cursor="VIEW"
+                        >
+                          全屏观看
+                          <span aria-hidden="true">↗</span>
+                        </button>
+                      </div>
+                    </article>
                     <button
                       class="project-entry-card"
                       type="button"

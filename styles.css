@@ -1472,6 +1472,315 @@ svg {
   line-height: 1.65;
 }
 
+.roommates-trailer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: 18px;
+  border: 1px solid rgba(255, 253, 249, 0.16);
+  border-radius: 10px;
+  background:
+    linear-gradient(145deg, rgba(196, 160, 88, 0.13), transparent 44%),
+    #1d1916;
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.22);
+  transition:
+    border-color 260ms ease,
+    box-shadow 300ms ease;
+}
+
+.roommates-trailer::before {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: 34%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  content: "";
+}
+
+.roommates-trailer[data-state="playing"] {
+  border-color: rgba(196, 160, 88, 0.42);
+  box-shadow:
+    0 18px 38px rgba(0, 0, 0, 0.28),
+    0 0 0 1px rgba(196, 160, 88, 0.12);
+}
+
+.roommates-trailer__intro {
+  padding: 18px 18px 15px;
+}
+
+.roommates-trailer__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 9px;
+  color: var(--gold);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.roommates-trailer__eyebrow::before {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  content: "";
+}
+
+.roommates-trailer__intro h4 {
+  margin: 0;
+  color: var(--white);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  line-height: 1.4;
+}
+
+.roommates-trailer__description {
+  margin: 8px 0 0;
+  color: rgba(255, 253, 249, 0.64);
+  font-size: 11px;
+  line-height: 1.82;
+}
+
+.roommates-trailer__frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-block: 1px solid rgba(255, 253, 249, 0.11);
+  background: #0d0b0a;
+}
+
+.roommates-trailer__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #0d0b0a;
+  color-scheme: dark;
+}
+
+.roommates-trailer__video:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  background: #000;
+  object-fit: contain;
+}
+
+.roommates-trailer__overlay {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--white);
+  background:
+    radial-gradient(
+      circle at 50% 46%,
+      transparent 0 24%,
+      rgba(15, 13, 11, 0.14) 58%,
+      rgba(15, 13, 11, 0.52) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(15, 13, 11, 0.08) 42%,
+      rgba(15, 13, 11, 0.88) 100%
+    );
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    opacity 240ms ease,
+    visibility 240ms ease;
+}
+
+.roommates-trailer__overlay:hover {
+  background:
+    radial-gradient(
+      circle at 50% 46%,
+      transparent 0 24%,
+      rgba(15, 13, 11, 0.1) 58%,
+      rgba(15, 13, 11, 0.44) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(15, 13, 11, 0.04) 42%,
+      rgba(15, 13, 11, 0.82) 100%
+    );
+}
+
+.roommates-trailer__overlay:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -4px;
+}
+
+.roommates-trailer__overlay.is-hidden {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.roommates-trailer__overlay:disabled {
+  cursor: wait;
+}
+
+.roommates-trailer__play-icon {
+  position: absolute;
+  top: 47%;
+  left: 50%;
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border: 1px solid rgba(255, 253, 249, 0.5);
+  border-radius: 50%;
+  color: var(--white);
+  background: rgba(25, 21, 18, 0.7);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.34),
+    inset 0 0 0 1px rgba(255, 253, 249, 0.08);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transform: translate(-50%, -50%);
+  transition:
+    color 220ms ease,
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 240ms ease,
+    transform 260ms var(--ease-spring);
+}
+
+.roommates-trailer__play-icon > span {
+  margin-left: 4px;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.roommates-trailer__overlay:hover .roommates-trailer__play-icon,
+.roommates-trailer__overlay:focus-visible .roommates-trailer__play-icon {
+  border-color: var(--gold);
+  color: var(--ink);
+  background: var(--gold);
+  box-shadow: 0 16px 36px rgba(196, 160, 88, 0.28);
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.roommates-trailer__overlay.is-loading .roommates-trailer__play-icon {
+  animation: roommates-trailer-pulse 1.1s ease-in-out infinite;
+}
+
+.roommates-trailer__play-copy {
+  position: absolute;
+  bottom: 14px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: calc(100% - 32px);
+}
+
+.roommates-trailer__play-copy strong {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.roommates-trailer__play-copy small {
+  color: rgba(255, 253, 249, 0.66);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.roommates-trailer__tag {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 253, 249, 0.18);
+  border-radius: var(--radius-pill);
+  color: rgba(255, 253, 249, 0.8);
+  background: rgba(20, 17, 15, 0.58);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.25;
+}
+
+.roommates-trailer__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  padding: 7px 10px 8px 16px;
+  color: rgba(255, 253, 249, 0.45);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  line-height: 1.4;
+}
+
+.roommates-trailer__meta button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 253, 249, 0.15);
+  border-radius: var(--radius-pill);
+  color: rgba(255, 253, 249, 0.84);
+  background: rgba(255, 253, 249, 0.035);
+  font: inherit;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 200ms var(--ease-spring);
+}
+
+.roommates-trailer__meta button:hover {
+  border-color: rgba(196, 160, 88, 0.56);
+  color: var(--white);
+  background: rgba(196, 160, 88, 0.12);
+  transform: translateY(-1px);
+}
+
+.roommates-trailer__meta button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@keyframes roommates-trailer-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 0.68;
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+}
+
 .project-entry-card {
   position: relative;
   display: block;
@@ -3313,6 +3622,79 @@ html.has-custom-cursor body.is-proposal-open .proposal-stage[data-zoomed="true"]
 
   .work-video-set__header h3 {
     font-size: 18px;
+  }
+
+  .roommates-trailer {
+    margin-top: 16px;
+    border-radius: 8px;
+  }
+
+  .roommates-trailer__intro {
+    padding: 15px 14px 13px;
+  }
+
+  .roommates-trailer__eyebrow {
+    gap: 7px;
+    font-size: 7.5px;
+    letter-spacing: 0.12em;
+  }
+
+  .roommates-trailer__eyebrow::before {
+    width: 14px;
+  }
+
+  .roommates-trailer__intro h4 {
+    font-size: 18px;
+  }
+
+  .roommates-trailer__description {
+    font-size: 11px;
+    line-height: 1.78;
+  }
+
+  .roommates-trailer__play-icon {
+    width: 54px;
+    height: 54px;
+  }
+
+  .roommates-trailer__play-icon > span {
+    font-size: 16px;
+  }
+
+  .roommates-trailer__play-copy {
+    bottom: 11px;
+    left: 12px;
+    max-width: calc(100% - 24px);
+  }
+
+  .roommates-trailer__play-copy strong {
+    font-size: 13px;
+  }
+
+  .roommates-trailer__play-copy small {
+    font-size: 7.5px;
+    letter-spacing: 0.1em;
+  }
+
+  .roommates-trailer__tag {
+    top: 9px;
+    right: 9px;
+    padding: 4px 7px;
+    font-size: 6.5px;
+    letter-spacing: 0.11em;
+  }
+
+  .roommates-trailer__meta {
+    min-height: 40px;
+    padding: 6px 8px 7px 12px;
+    font-size: 7.5px;
+    letter-spacing: 0.1em;
+  }
+
+  .roommates-trailer__meta button {
+    min-height: 28px;
+    padding-inline: 9px;
+    font-size: 8.5px;
   }
 
   .work__caption {

@@ -533,6 +533,7 @@
     const sheet = $(".contact-sheet");
     const caption = $("[data-work-caption]");
     const clipCount = $("[data-work-count]");
+    const trailerVideo = $("[data-trailer-video]", sheet);
     if (!rows.length || !videoSets.length || !sheet || !caption) return;
 
     const projectCountLabel = (project) =>
@@ -548,6 +549,9 @@
         const project = workProjects[index];
         const activeVideos = videoSets[index];
         if (!project || !activeVideos) return;
+        if (index !== 0 && trailerVideo && !trailerVideo.paused) {
+          trailerVideo.pause();
+        }
 
         rows.forEach((item) => {
           const selected = item === row;
@@ -596,6 +600,123 @@
           });
         }
       });
+    });
+  }
+
+  function initRoommatesTrailer() {
+    const trailer = $("[data-roommates-trailer]");
+    if (!trailer) return;
+
+    const video = $("[data-trailer-video]", trailer);
+    const playOverlay = $("[data-trailer-play]", trailer);
+    const label = $("[data-trailer-label]", trailer);
+    const fullscreenButton = $("[data-trailer-fullscreen]", trailer);
+    if (!video || !playOverlay || !label || !fullscreenButton) return;
+
+    video.controls = false;
+    let sourcesPrepared = false;
+    let errorNotified = false;
+
+    const prepareSources = () => {
+      if (sourcesPrepared) return;
+      $$("source[data-src]", video).forEach((source) => {
+        source.src = source.dataset.src;
+        source.removeAttribute("data-src");
+      });
+      sourcesPrepared = true;
+      video.load();
+    };
+
+    const setOverlayReady = (labelText) => {
+      playOverlay.disabled = false;
+      playOverlay.tabIndex = 0;
+      playOverlay.classList.remove("is-loading", "is-hidden");
+      playOverlay.removeAttribute("aria-hidden");
+      label.textContent = labelText;
+    };
+
+    const startPlayback = async () => {
+      if (playOverlay.disabled) return;
+      errorNotified = false;
+      const wasEnded = video.ended;
+      video.controls = true;
+      prepareSources();
+      if (wasEnded) video.currentTime = 0;
+
+      playOverlay.disabled = true;
+      playOverlay.classList.remove("is-hidden");
+      playOverlay.removeAttribute("aria-hidden");
+      playOverlay.classList.add("is-loading");
+      label.textContent = "正在加载预告片…";
+      trailer.dataset.state = "loading";
+
+      try {
+        await video.play();
+      } catch (error) {
+        sourcesPrepared = false;
+        trailer.dataset.state = "error";
+        if (!errorNotified) {
+          errorNotified = true;
+          showToast("预告片暂时无法播放，请稍后重试。");
+        }
+        setOverlayReady("点击重试播放项目预告片");
+      }
+    };
+
+    playOverlay.addEventListener("click", () => {
+      void startPlayback();
+    });
+
+    video.addEventListener("playing", () => {
+      trailer.dataset.state = "playing";
+      playOverlay.disabled = true;
+      playOverlay.tabIndex = -1;
+      playOverlay.classList.remove("is-loading");
+      playOverlay.classList.add("is-hidden");
+      playOverlay.setAttribute("aria-hidden", "true");
+    });
+
+    video.addEventListener("pause", () => {
+      if (!video.ended && trailer.dataset.state === "playing") {
+        trailer.dataset.state = "paused";
+      }
+    });
+
+    video.addEventListener("ended", () => {
+      trailer.dataset.state = "ended";
+      setOverlayReady("重新播放项目预告片");
+    });
+
+    video.addEventListener("error", () => {
+      if (!sourcesPrepared || errorNotified) return;
+      errorNotified = true;
+      sourcesPrepared = false;
+      trailer.dataset.state = "error";
+      showToast("预告片资源加载失败，请检查网络后重试。");
+      setOverlayReady("点击重试播放项目预告片");
+    });
+
+    const requestFullscreen = () => {
+      if (typeof video.requestFullscreen === "function") {
+        video
+          .requestFullscreen()
+          .catch(() =>
+            showToast("无法进入全屏，请使用播放器内的全屏按钮。"),
+          );
+      } else if (typeof video.webkitRequestFullscreen === "function") {
+        video.webkitRequestFullscreen();
+      } else if (typeof video.webkitEnterFullscreen === "function") {
+        video.webkitEnterFullscreen();
+      } else {
+        showToast("当前浏览器请使用播放器内的全屏按钮。");
+      }
+    };
+
+    fullscreenButton.addEventListener("click", () => {
+      video.controls = true;
+      prepareSources();
+      requestFullscreen();
+      if (video.paused) void startPlayback();
     });
   }
 
@@ -837,6 +958,7 @@
 
     const openViewer = (trigger) => {
       lastTrigger = trigger;
+      $("[data-trailer-video]")?.pause();
       document.body.classList.add("is-proposal-open");
       if (!modal.open) modal.showModal();
       showSlide(0);
@@ -1406,6 +1528,7 @@
     initContactActions();
     initVideoPlayer();
     initWorkPreview();
+    initRoommatesTrailer();
     initProposalViewer();
     initCursor();
     initCardTilt();

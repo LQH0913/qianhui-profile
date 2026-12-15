@@ -12,7 +12,7 @@ if (absoluteMediaPath.test(html)) {
 }
 
 for (const match of html.matchAll(
-  /(?:src|data-video)="(?<path>\.\/assets\/[^"]+\.(?:mp4|png|jpe?g|webp))(?:\?[^"]*)?"/gi,
+  /(?:src|data-video|data-src|poster)="(?<path>\.\/assets\/[^"]+\.(?:mp4|png|jpe?g|webp))(?:\?[^"]*)?"/gi,
 )) {
   references.add(match.groups.path);
 }
@@ -31,8 +31,8 @@ if (previewSources.some((match) => !match[1])) {
   throw new Error("One or more preview videos have an empty source path");
 }
 
-if (references.size !== 28) {
-  throw new Error(`Expected 28 media references, found ${references.size}`);
+if (references.size !== 31) {
+  throw new Error(`Expected 31 media references, found ${references.size}`);
 }
 
 let totalBytes = 0;
