@@ -21,7 +21,7 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Noto+Sans+SC:wght@400;500;700;900&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles.css?v=20261214-roommates-preview" />
     <link rel="stylesheet" href="./carousel/FlexCarousel.css" />
     <script type="importmap">
       {
@@ -35,7 +35,7 @@
     <script src="./vendor/gsap.min.js" defer></script>
     <script src="./vendor/ScrollTrigger.min.js" defer></script>
     <script src="./vendor/SplitText.min.js" defer></script>
-    <script src="./script.js?v=20261209-video-fix-final" defer></script>
+    <script src="./script.js?v=20261214-roommates-preview" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -368,7 +368,7 @@
                 <div class="film-strip__holes" aria-hidden="true"></div>
                 <div class="contact-sheet__heading">
                   <span>SELECTED REEL</span>
-                  <span data-work-count>0 个片段</span>
+                  <span data-work-count>12 页视觉提案</span>
                 </div>
 
                 <div class="work-video-deck">
@@ -393,6 +393,34 @@
                         </p>
                       </div>
                     </header>
+                    <button
+                      class="project-entry-card"
+                      type="button"
+                      data-proposal-open
+                      data-cursor="VIEW"
+                      aria-haspopup="dialog"
+                      aria-controls="proposal-modal"
+                      aria-label="查看《同屋日常》完整项目视觉提案"
+                    >
+                      <img
+                        src="./assets/portfolio/roommates-daily/preview/slide-01-1280.webp"
+                        srcset="
+                          ./assets/portfolio/roommates-daily/preview/slide-01-1280.webp 1280w,
+                          ./assets/portfolio/roommates-daily/preview/slide-01-1920.webp 1920w
+                        "
+                        sizes="(max-width: 860px) 86vw, 35vw"
+                        width="1280"
+                        height="720"
+                        alt="《同屋日常》项目视觉提案封面"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <span class="project-entry-card__overlay">
+                        <small>12 PAGES · VISUAL PROPOSAL</small>
+                        <strong>查看完整项目视觉提案</strong>
+                        <span aria-hidden="true">↗</span>
+                      </span>
+                    </button>
                     <div class="work-video-grid"></div>
                   </section>
 
@@ -805,21 +833,25 @@
             </div>
 
             <div class="work-list-wrap">
-              <p class="work-list__hint">选择项目，预览作品视频</p>
+              <p class="work-list__hint">选择项目，预览作品或查看完整项目</p>
               <ol class="work-list">
                 <li>
                   <button
                     class="work-row is-selected"
                     type="button"
                     data-work-index="0"
-                    data-cursor="PREVIEW"
+                    data-proposal-open
+                    data-cursor="VIEW"
+                    aria-haspopup="dialog"
+                    aria-controls="proposal-modal"
+                    aria-label="查看《同屋日常》完整项目视觉提案"
                   >
                     <span class="work-row__no">01</span>
                     <span class="work-row__name">
                       《同屋日常》原创慢生活观察类综艺策划
                       <small>Slow-Life Observation Format</small>
                     </span>
-                    <span class="work-row__meta">Plan · 2026 · Project</span>
+                    <span class="work-row__meta">Plan · 2026 · 12 pages</span>
                     <span class="work-row__arrow" aria-hidden="true">↗</span>
                   </button>
                 </li>
@@ -1041,6 +1073,129 @@
         </video>
       </div>
     </div>
+
+    <dialog
+      class="proposal-modal"
+      id="proposal-modal"
+      aria-labelledby="proposal-modal-title"
+    >
+      <div class="proposal-modal__shell">
+        <header class="proposal-modal__header">
+          <div class="proposal-modal__title">
+            <p class="proposal-modal__eyebrow">
+              <span>Selected Work · 01</span>
+              <span>12 Pages · 16:9</span>
+            </p>
+            <h2 id="proposal-modal-title">
+              《同屋日常》
+              <small>完整项目视觉提案</small>
+            </h2>
+          </div>
+          <div class="proposal-modal__actions">
+            <a
+              class="proposal-modal__link"
+              href="./assets/portfolio/roommates-daily/roommates-daily-visual-proposal.pdf"
+              target="_blank"
+              rel="noopener"
+            >
+              PDF 原稿
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a
+              class="proposal-modal__download"
+              href="./assets/portfolio/roommates-daily/roommates-daily-visual-proposal.pptx"
+              download="同屋日常_项目视觉提案_12页.pptx"
+            >
+              下载完整 PPT
+              <span aria-hidden="true">↘</span>
+            </a>
+            <button
+              class="proposal-modal__close"
+              type="button"
+              data-proposal-close
+              aria-label="关闭视觉提案预览"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="proposal-modal__viewer">
+          <div
+            class="proposal-stage"
+            data-proposal-stage
+            data-zoomed="false"
+            tabindex="0"
+            aria-label="《同屋日常》视觉提案页面，点击画面可放大"
+          >
+            <div class="proposal-stage__surface" data-proposal-surface>
+              <img
+                class="proposal-stage__image"
+                data-proposal-image
+                src="./assets/portfolio/roommates-daily/preview/slide-01-1920.webp"
+                width="1920"
+                height="1080"
+                alt="《同屋日常》项目视觉提案封面"
+                draggable="false"
+                decoding="async"
+              />
+            </div>
+            <p class="proposal-stage__status" data-proposal-status role="status">
+              正在加载第 01 页…
+            </p>
+          </div>
+        </div>
+
+        <footer class="proposal-modal__footer">
+          <div class="proposal-modal__caption">
+            <p>
+              <span data-proposal-current-label>01</span>
+              <span data-proposal-caption>项目封面</span>
+            </p>
+            <small>← → 翻页 · 点击画面放大 · Esc 关闭</small>
+          </div>
+
+          <div class="proposal-modal__transport" aria-label="提案翻页">
+            <button type="button" data-proposal-prev aria-label="查看上一页">
+              <span aria-hidden="true">←</span>
+              上一页
+            </button>
+            <p class="proposal-page-count" aria-live="polite">
+              <strong data-proposal-current>01</strong>
+              <span>/ 12</span>
+            </p>
+            <button type="button" data-proposal-next aria-label="查看下一页">
+              下一页
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+
+          <div class="proposal-modal__zoom" aria-label="页面缩放">
+            <button type="button" data-proposal-zoom-out aria-label="缩小页面">
+              <span aria-hidden="true">−</span>
+            </button>
+            <button
+              class="proposal-zoom-value"
+              type="button"
+              data-proposal-zoom-reset
+              aria-label="恢复页面至适合屏幕"
+              title="点击恢复适合屏幕"
+            >
+              100%
+            </button>
+            <button type="button" data-proposal-zoom-in aria-label="放大页面">
+              <span aria-hidden="true">＋</span>
+            </button>
+          </div>
+        </footer>
+
+        <nav
+          class="proposal-modal__thumbs"
+          data-proposal-thumbs
+          aria-label="提案页面缩略图"
+        ></nav>
+      </div>
+    </dialog>
 
     <div class="toast" role="status" aria-live="polite" aria-atomic="true">
       <span data-toast-text></span>

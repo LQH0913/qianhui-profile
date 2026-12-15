@@ -31,8 +31,8 @@ if (previewSources.some((match) => !match[1])) {
   throw new Error("One or more preview videos have an empty source path");
 }
 
-if (references.size !== 26) {
-  throw new Error(`Expected 26 media references, found ${references.size}`);
+if (references.size !== 28) {
+  throw new Error(`Expected 28 media references, found ${references.size}`);
 }
 
 let totalBytes = 0;

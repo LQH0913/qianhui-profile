@@ -502,7 +502,8 @@
       caption:
         "01 / 《同屋日常》原创慢生活观察类综艺策划 · 关注不同表达方式下的日常相处、生活体验与情感交流。",
       rotation: -2.1,
-      clipCount: 0,
+      clipCount: 12,
+      countLabel: "12 页视觉提案",
     },
     {
       caption: "02 / 自制 AI 短剧 · 用生成影像搭起一个小小剧场。",
@@ -534,8 +535,11 @@
     const clipCount = $("[data-work-count]");
     if (!rows.length || !videoSets.length || !sheet || !caption) return;
 
+    const projectCountLabel = (project) =>
+      project.countLabel || `${project.clipCount} 个片段`;
+
     if (clipCount && workProjects[0]) {
-      clipCount.textContent = `${workProjects[0].clipCount} 个片段`;
+      clipCount.textContent = projectCountLabel(workProjects[0]);
     }
 
     rows.forEach((row) => {
@@ -554,7 +558,7 @@
 
         caption.textContent = project.caption;
         if (clipCount) {
-          clipCount.textContent = `${project.clipCount} 个片段`;
+          clipCount.textContent = projectCountLabel(project);
         }
 
         $$(".work-video-card", sheet).forEach((card) => {
@@ -593,6 +597,350 @@
         }
       });
     });
+  }
+
+  function initProposalViewer() {
+    const modal = $("#proposal-modal");
+    const triggers = $$("[data-proposal-open]");
+    if (!modal || !triggers.length || typeof modal.showModal !== "function") {
+      return;
+    }
+
+    const stage = $("[data-proposal-stage]", modal);
+    const surface = $("[data-proposal-surface]", modal);
+    const image = $("[data-proposal-image]", modal);
+    const status = $("[data-proposal-status]", modal);
+    const caption = $("[data-proposal-caption]", modal);
+    const currentLabel = $("[data-proposal-current-label]", modal);
+    const currentCount = $("[data-proposal-current]", modal);
+    const thumbsRoot = $("[data-proposal-thumbs]", modal);
+    const previousButton = $("[data-proposal-prev]", modal);
+    const nextButton = $("[data-proposal-next]", modal);
+    const zoomOutButton = $("[data-proposal-zoom-out]", modal);
+    const zoomInButton = $("[data-proposal-zoom-in]", modal);
+    const zoomResetButton = $("[data-proposal-zoom-reset]", modal);
+    const closeButton = $("[data-proposal-close]", modal);
+
+    if (
+      !stage ||
+      !surface ||
+      !image ||
+      !status ||
+      !caption ||
+      !currentLabel ||
+      !currentCount ||
+      !thumbsRoot ||
+      !previousButton ||
+      !nextButton ||
+      !zoomOutButton ||
+      !zoomInButton ||
+      !zoomResetButton ||
+      !closeButton
+    ) {
+      return;
+    }
+
+    const assetBase = "./assets/portfolio/roommates-daily";
+    const proposalSlides = [
+      {
+        label: "项目封面",
+        alt: "《同屋日常》项目视觉提案封面",
+      },
+      {
+        label: "视觉系统与传播延展",
+        alt: "《同屋日常》视觉系统、主视觉与传播物料总览",
+      },
+      {
+        label: "节目视觉概念总览",
+        alt: "《同屋日常》节目视觉概念与场景氛围总览",
+      },
+      {
+        label: "全案视觉应用概览",
+        alt: "《同屋日常》策划信息与视觉应用综合展示",
+      },
+      {
+        label: "生活场景：共同生活的空间",
+        alt: "《同屋日常》暖色客厅与无障碍生活空间场景",
+      },
+      {
+        label: "日常切片：相处与分工",
+        alt: "《同屋日常》一起做饭、分工与相处的生活切片",
+      },
+      {
+        label: "一页看懂《同屋日常》",
+        alt: "《同屋日常》6个人、21天、1间屋与4条规则节目概览",
+      },
+      {
+        label: "核心表达：先问一句，再一起过",
+        alt: "《同屋日常》核心表达“先问一句，再一起过”",
+      },
+      {
+        label: "四条规则，让生活可以被协商",
+        alt: "《同屋日常》全员公约、先问一句、暂停卡与夜谈轮值四条规则",
+      },
+      {
+        label: "21 天关系曲线",
+        alt: "《同屋日常》从客气到把话说开的21天关系曲线",
+      },
+      {
+        label: "节目模式",
+        alt: "《同屋日常》6乘21乘1加4的节目模式",
+      },
+      {
+        label: "封底 · 不同的身体，同一个家",
+        alt: "《同屋日常》封底：不同的身体，同一个家",
+      },
+    ];
+    const zoomSteps = [1, 1.25, 1.5, 1.75, 2, 2.5];
+    const padNumber = (value) => String(value).padStart(2, "0");
+    const slideImagePath = (index) =>
+      `${assetBase}/preview/slide-${padNumber(index + 1)}-1920.webp`;
+
+    let currentIndex = 0;
+    let zoomIndex = 0;
+    let lastTrigger = null;
+    let loadRequest = 0;
+    let didSwipe = false;
+    let pointerStart = null;
+
+    const thumbButtons = proposalSlides.map((slide, index) => {
+      const button = document.createElement("button");
+      const thumbImage = document.createElement("img");
+      const number = document.createElement("span");
+      button.type = "button";
+      button.className = "proposal-thumb";
+      button.setAttribute(
+        "aria-label",
+        `查看第 ${padNumber(index + 1)} 页：${slide.label}`,
+      );
+      thumbImage.src = `${assetBase}/thumbs/slide-${padNumber(index + 1)}.webp`;
+      thumbImage.alt = "";
+      thumbImage.width = 240;
+      thumbImage.height = 135;
+      thumbImage.loading = "lazy";
+      thumbImage.decoding = "async";
+      number.textContent = padNumber(index + 1);
+      button.append(thumbImage, number);
+      button.addEventListener("click", () => showSlide(index));
+      thumbsRoot.append(button);
+      return button;
+    });
+
+    const preloadSlide = (index) => {
+      if (index < 0 || index >= proposalSlides.length) return;
+      const preload = new Image();
+      preload.src = slideImagePath(index);
+    };
+
+    const updateThumbState = () => {
+      thumbButtons.forEach((button, index) => {
+        const active = index === currentIndex;
+        button.classList.toggle("is-active", active);
+        if (active) button.setAttribute("aria-current", "true");
+        else button.removeAttribute("aria-current");
+      });
+
+      const activeThumb = thumbButtons[currentIndex];
+      if (activeThumb) {
+        const rootRect = thumbsRoot.getBoundingClientRect();
+        const thumbRect = activeThumb.getBoundingClientRect();
+        const targetLeft =
+          thumbsRoot.scrollLeft +
+          thumbRect.left -
+          rootRect.left -
+          (thumbsRoot.clientWidth - thumbRect.width) / 2;
+        thumbsRoot.scrollTo({
+          left: Math.max(0, targetLeft),
+          behavior: reduceMotion ? "auto" : "smooth",
+        });
+      }
+    };
+
+    const setZoom = (nextZoomIndex) => {
+      const previousMaxX = stage.scrollWidth - stage.clientWidth;
+      const previousMaxY = stage.scrollHeight - stage.clientHeight;
+      const horizontalRatio =
+        previousMaxX > 0 ? stage.scrollLeft / previousMaxX : 0.5;
+      const verticalRatio =
+        previousMaxY > 0 ? stage.scrollTop / previousMaxY : 0.18;
+
+      zoomIndex = Math.max(0, Math.min(zoomSteps.length - 1, nextZoomIndex));
+      const zoom = zoomSteps[zoomIndex];
+      const zoomed = zoom > 1;
+      const zoomPercent = Math.round(zoom * 100);
+      stage.dataset.zoomed = String(zoomed);
+      stage.style.setProperty("--proposal-zoom-width", `${zoomPercent}%`);
+      zoomResetButton.textContent = `${zoomPercent}%`;
+      zoomOutButton.disabled = zoomIndex === 0;
+      zoomInButton.disabled = zoomIndex === zoomSteps.length - 1;
+
+      requestAnimationFrame(() => {
+        if (!zoomed) {
+          stage.scrollLeft = 0;
+          stage.scrollTop = 0;
+          return;
+        }
+        const maxX = stage.scrollWidth - stage.clientWidth;
+        const maxY = stage.scrollHeight - stage.clientHeight;
+        stage.scrollLeft = Math.max(0, maxX * horizontalRatio);
+        stage.scrollTop = Math.max(0, maxY * verticalRatio);
+      });
+    };
+
+    const showSlide = (index) => {
+      const nextIndex = Math.max(
+        0,
+        Math.min(proposalSlides.length - 1, index),
+      );
+      const slide = proposalSlides[nextIndex];
+      const request = ++loadRequest;
+      currentIndex = nextIndex;
+
+      caption.textContent = slide.label;
+      currentLabel.textContent = padNumber(currentIndex + 1);
+      currentCount.textContent = padNumber(currentIndex + 1);
+      previousButton.disabled = currentIndex === 0;
+      nextButton.disabled = currentIndex === proposalSlides.length - 1;
+      updateThumbState();
+      setZoom(0);
+
+      stage.dataset.loading = "true";
+      stage.dataset.error = "false";
+      stage.setAttribute("aria-busy", "true");
+      status.textContent = `正在加载第 ${padNumber(currentIndex + 1)} 页…`;
+      image.classList.add("is-loading");
+      image.alt = slide.alt;
+
+      const finishLoading = () => {
+        if (request !== loadRequest) return;
+        image.classList.remove("is-loading");
+        stage.dataset.loading = "false";
+        stage.removeAttribute("aria-busy");
+      };
+
+      image.onload = finishLoading;
+      image.onerror = () => {
+        if (request !== loadRequest) return;
+        image.classList.remove("is-loading");
+        stage.dataset.loading = "false";
+        stage.dataset.error = "true";
+        stage.removeAttribute("aria-busy");
+        status.textContent =
+          "本页加载失败，请刷新重试，或打开 PDF 原稿查看。";
+      };
+      image.src = slideImagePath(currentIndex);
+      if (image.complete && image.naturalWidth > 0) finishLoading();
+
+      preloadSlide(currentIndex - 1);
+      preloadSlide(currentIndex + 1);
+    };
+
+    const openViewer = (trigger) => {
+      lastTrigger = trigger;
+      document.body.classList.add("is-proposal-open");
+      if (!modal.open) modal.showModal();
+      showSlide(0);
+      requestAnimationFrame(() => stage.focus({ preventScroll: true }));
+    };
+
+    const closeViewer = () => {
+      if (modal.open) modal.close();
+    };
+
+    triggers.forEach((trigger) => {
+      trigger.addEventListener("click", () => openViewer(trigger));
+    });
+
+    closeButton.addEventListener("click", closeViewer);
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeViewer();
+    });
+    modal.addEventListener("close", () => {
+      loadRequest += 1;
+      document.body.classList.remove("is-proposal-open");
+      image.classList.remove("is-loading");
+      stage.dataset.loading = "false";
+      stage.dataset.error = "false";
+      stage.removeAttribute("aria-busy");
+      lastTrigger?.focus({ preventScroll: true });
+      lastTrigger = null;
+    });
+
+    previousButton.addEventListener("click", () =>
+      showSlide(currentIndex - 1),
+    );
+    nextButton.addEventListener("click", () => showSlide(currentIndex + 1));
+    zoomOutButton.addEventListener("click", () => setZoom(zoomIndex - 1));
+    zoomInButton.addEventListener("click", () => setZoom(zoomIndex + 1));
+    zoomResetButton.addEventListener("click", () => setZoom(0));
+
+    stage.addEventListener("click", (event) => {
+      if (didSwipe) {
+        didSwipe = false;
+        return;
+      }
+      if (event.detail > 1) return;
+      if (event.target !== image && event.target !== surface) return;
+      setZoom(zoomIndex > 0 ? 0 : 2);
+    });
+
+    stage.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "touch" || zoomIndex > 0) return;
+      pointerStart = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+      };
+    });
+    stage.addEventListener("pointerup", (event) => {
+      if (!pointerStart || event.pointerId !== pointerStart.id) return;
+      const deltaX = event.clientX - pointerStart.x;
+      const deltaY = event.clientY - pointerStart.y;
+      pointerStart = null;
+      if (
+        Math.abs(deltaX) < 48 ||
+        Math.abs(deltaX) < Math.abs(deltaY) * 1.25
+      ) {
+        return;
+      }
+      didSwipe = true;
+      if (deltaX < 0) showSlide(currentIndex + 1);
+      else showSlide(currentIndex - 1);
+      window.setTimeout(() => {
+        didSwipe = false;
+      }, 260);
+    });
+    stage.addEventListener("pointercancel", () => {
+      pointerStart = null;
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (!modal.open || event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeViewer();
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        showSlide(currentIndex - 1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        showSlide(currentIndex + 1);
+      } else if (event.key === "+" || event.key === "=") {
+        event.preventDefault();
+        setZoom(zoomIndex + 1);
+      } else if (event.key === "-" || event.key === "_") {
+        event.preventDefault();
+        setZoom(zoomIndex - 1);
+      } else if (event.key === "0") {
+        event.preventDefault();
+        setZoom(0);
+      }
+    });
+
+    updateThumbState();
+    setZoom(0);
   }
 
   function initCursor() {
@@ -1058,6 +1406,7 @@
     initContactActions();
     initVideoPlayer();
     initWorkPreview();
+    initProposalViewer();
     initCursor();
     initCardTilt();
     initDepthScenes();
