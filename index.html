@@ -16,7 +16,7 @@
     <meta property="og:url" content="https://lqh0913.github.io/qianhui-profile/" />
     <meta
       property="og:image"
-      content="https://lqh0913.github.io/qianhui-profile/assets/portfolio/roommates-daily/preview/slide-01-1920.webp"
+      content="https://lqh0913.github.io/qianhui-profile/assets/portfolio/roommates-daily/preview/slide-01-1600.webp"
     />
     <meta property="og:image:width" content="1920" />
     <meta property="og:image:height" content="1080" />
@@ -30,7 +30,7 @@
     />
     <meta
       name="twitter:image"
-      content="https://lqh0913.github.io/qianhui-profile/assets/portfolio/roommates-daily/preview/slide-01-1920.webp"
+      content="https://lqh0913.github.io/qianhui-profile/assets/portfolio/roommates-daily/preview/slide-01-1600.webp"
     />
     <meta name="theme-color" content="#f6f1e8" />
     <meta
@@ -46,7 +46,7 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Noto+Sans+SC:wght@400;500;700;900&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=20261227-bilibili-trailer" />
+    <link rel="stylesheet" href="./styles.css?v=20261227-performance" />
     <link rel="stylesheet" href="./carousel/FlexCarousel.css" />
     <script type="importmap">
       {
@@ -60,7 +60,7 @@
     <script src="./vendor/gsap.min.js" defer></script>
     <script src="./vendor/ScrollTrigger.min.js" defer></script>
     <script src="./vendor/SplitText.min.js" defer></script>
-    <script src="./script.js?v=20261227-bilibili-trailer" defer></script>
+    <script src="./script.js?v=20261227-performance" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -407,6 +407,7 @@
 
           <div
             class="arch-showcase"
+            data-carousel-entry="./carousel/FlexCarousel.js?v=20261227-performance"
             data-film-preset="portra-400"
             data-film-prompt="shot on Kodak Portra 400 35mm color negative film, film scan, organic fine grain, soft highlight halation, lifted blacks, muted color, gentle vignette, subtle warm light leak, slight film dust, analog lens, no digital sharpness, 24fps film motion"
           >
@@ -496,17 +497,15 @@
                         </p>
                       </div>
                       <div class="roommates-trailer__frame">
-                        <video
+                        <img
                           class="roommates-trailer__video"
-                          data-trailer-video
-                          preload="none"
-                          playsinline
-                          poster="./assets/videos/roommates-daily/roommates-daily-trailer-poster.webp"
+                          src="./assets/videos/roommates-daily/roommates-daily-trailer-poster.webp"
                           width="1920"
                           height="1080"
-                          aria-hidden="true"
-                          tabindex="-1"
-                        ></video>
+                          alt="《同屋日常》项目预告片封面"
+                          loading="lazy"
+                          decoding="async"
+                        />
                         <button
                           class="roommates-trailer__overlay"
                           type="button"
@@ -562,7 +561,7 @@
                         src="./assets/portfolio/roommates-daily/preview/slide-01-1280.webp"
                         srcset="
                           ./assets/portfolio/roommates-daily/preview/slide-01-1280.webp 1280w,
-                          ./assets/portfolio/roommates-daily/preview/slide-01-1920.webp 1920w
+                          ./assets/portfolio/roommates-daily/preview/slide-01-1600.webp 1600w
                         "
                         sizes="(max-width: 860px) 86vw, 35vw"
                         width="1280"
@@ -611,16 +610,13 @@
                             <span class="poster__no">01</span>
                             <span class="poster__line"></span>
                           </span>
-                          <video
+                          <img
                             class="hover-preview"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            poster="./assets/video-posters/ai-drama-01.webp"
-                          >
-                            <source src="./assets/videos/ai-drama/3a6a25f1cd39fdec92ae276d5ca5b076.mp4?v=20261201-mediafix" type="video/mp4" />
-                          </video>
+                            src="./assets/video-posters/ai-drama-01.webp"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <span class="play-icon"><span>▶</span><small>PLAY</small></span>
                         </div>
                         <figcaption>AI FILM / 01 · 纸上故事成形</figcaption>
@@ -659,16 +655,13 @@
                             <span class="poster__no">01</span>
                             <span class="poster__line"></span>
                           </span>
-                          <video
+                          <img
                             class="hover-preview"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            poster="./assets/video-posters/vlog-01.webp"
-                          >
-                            <source src="./assets/videos/vlog/5083022dc710c2c64c94fdd7ced679e8.mp4?v=20261201-mediafix" type="video/mp4" />
-                          </video>
+                            src="./assets/video-posters/vlog-01.webp"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <span class="play-icon"><span>▶</span><small>PLAY</small></span>
                         </div>
                         <figcaption>VLOG / 01 · 日常切片</figcaption>
@@ -688,16 +681,13 @@
                             <span class="poster__no">02</span>
                             <span class="poster__line"></span>
                           </span>
-                          <video
+                          <img
                             class="hover-preview"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            poster="./assets/video-posters/vlog-02.webp"
-                          >
-                            <source src="./assets/videos/vlog/b4b69de0d01154af750a585e4e4e122c.mp4?v=20261201-mediafix" type="video/mp4" />
-                          </video>
+                            src="./assets/video-posters/vlog-02.webp"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <span class="play-icon"><span>▶</span><small>PLAY</small></span>
                         </div>
                         <figcaption>VLOG / 02 · 生活留影</figcaption>
@@ -717,16 +707,13 @@
                             <span class="poster__no">03</span>
                             <span class="poster__line"></span>
                           </span>
-                          <video
+                          <img
                             class="hover-preview"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            poster="./assets/video-posters/vlog-03.webp"
-                          >
-                            <source src="./assets/videos/vlog/e697442262cc20fcbe8a1500ed203c15.mp4?v=20261201-mediafix" type="video/mp4" />
-                          </video>
+                            src="./assets/video-posters/vlog-03.webp"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <span class="play-icon"><span>▶</span><small>PLAY</small></span>
                         </div>
                         <figcaption>VLOG / 03 · 情绪转场</figcaption>
@@ -765,16 +752,13 @@
                             <span class="poster__no">01</span>
                             <span class="poster__line"></span>
                           </span>
-                          <video
+                          <img
                             class="hover-preview"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            poster="./assets/video-posters/stage-01.webp"
-                          >
-                            <source src="./assets/videos/stage/674fe209d3986a5aed9321c93b22591a.mp4?v=20261201-mediafix" type="video/mp4" />
-                          </video>
+                            src="./assets/video-posters/stage-01.webp"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <span class="play-icon"><span>▶</span><small>PLAY</small></span>
                         </div>
                         <figcaption>STAGE / 01 · 开场</figcaption>
@@ -794,16 +778,13 @@
                             <span class="poster__no">02</span>
                             <span class="poster__line"></span>
                           </span>
-                          <video
+                          <img
                             class="hover-preview"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            poster="./assets/video-posters/stage-02.webp"
-                          >
-                            <source src="./assets/videos/stage/c9daf05f67a16042e5b564dd918a67d6.mp4?v=20261201-mediafix" type="video/mp4" />
-                          </video>
+                            src="./assets/video-posters/stage-02.webp"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <span class="play-icon"><span>▶</span><small>PLAY</small></span>
                         </div>
                         <figcaption>STAGE / 02 · 队形</figcaption>
@@ -823,16 +804,13 @@
                             <span class="poster__no">03</span>
                             <span class="poster__line"></span>
                           </span>
-                          <video
+                          <img
                             class="hover-preview"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            poster="./assets/video-posters/stage-03.webp"
-                          >
-                            <source src="./assets/videos/stage/ebc349c59dff0c6912ee6feb2f7aa32c.mp4?v=20261201-mediafix" type="video/mp4" />
-                          </video>
+                            src="./assets/video-posters/stage-03.webp"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <span class="play-icon"><span>▶</span><small>PLAY</small></span>
                         </div>
                         <figcaption>STAGE / 03 · 节拍</figcaption>
@@ -852,16 +830,13 @@
                             <span class="poster__no">04</span>
                             <span class="poster__line"></span>
                           </span>
-                          <video
+                          <img
                             class="hover-preview"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            poster="./assets/video-posters/stage-04.webp"
-                          >
-                            <source src="./assets/videos/stage/fc85cd497daa1719f5fd988c55bcdfd7.mp4?v=20261201-mediafix" type="video/mp4" />
-                          </video>
+                            src="./assets/video-posters/stage-04.webp"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <span class="play-icon"><span>▶</span><small>PLAY</small></span>
                         </div>
                         <figcaption>STAGE / 04 · 谢幕</figcaption>
@@ -898,16 +873,13 @@
                             <span class="poster__no">01</span>
                             <span class="poster__line"></span>
                           </span>
-                          <video
+                          <img
                             class="hover-preview"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            poster="./assets/video-posters/dance-01.webp"
-                          >
-                            <source src="./assets/videos/dance/1646fb38aac9b8e89321fdf22590952a.mp4?v=20261201-mediafix" type="video/mp4" />
-                          </video>
+                            src="./assets/video-posters/dance-01.webp"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <span class="play-icon"><span>▶</span><small>PLAY</small></span>
                         </div>
                         <figcaption>DANCE / 01 · 动作拆解</figcaption>
@@ -927,16 +899,13 @@
                             <span class="poster__no">02</span>
                             <span class="poster__line"></span>
                           </span>
-                          <video
+                          <img
                             class="hover-preview"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            poster="./assets/video-posters/dance-02.webp"
-                          >
-                            <source src="./assets/videos/dance/49cf9ebf8f7be0208df269a763a7b4d7.mp4?v=20261201-mediafix" type="video/mp4" />
-                          </video>
+                            src="./assets/video-posters/dance-02.webp"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <span class="play-icon"><span>▶</span><small>PLAY</small></span>
                         </div>
                         <figcaption>DANCE / 02 · 节奏练习</figcaption>
@@ -956,16 +925,13 @@
                             <span class="poster__no">03</span>
                             <span class="poster__line"></span>
                           </span>
-                          <video
+                          <img
                             class="hover-preview"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            poster="./assets/video-posters/dance-03.webp"
-                          >
-                            <source src="./assets/videos/dance/90c3ac000e57845e8d2b2bfb7623aa8c.mp4?v=20261201-mediafix" type="video/mp4" />
-                          </video>
+                            src="./assets/video-posters/dance-03.webp"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <span class="play-icon"><span>▶</span><small>PLAY</small></span>
                         </div>
                         <figcaption>DANCE / 03 · 队形走位</figcaption>
@@ -985,16 +951,13 @@
                             <span class="poster__no">04</span>
                             <span class="poster__line"></span>
                           </span>
-                          <video
+                          <img
                             class="hover-preview"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            poster="./assets/video-posters/dance-04.webp"
-                          >
-                            <source src="./assets/videos/dance/bba8ec096c5c38152205cdbe60b79e6c.mp4?v=20261201-mediafix" type="video/mp4" />
-                          </video>
+                            src="./assets/video-posters/dance-04.webp"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <span class="play-icon"><span>▶</span><small>PLAY</small></span>
                         </div>
                         <figcaption>DANCE / 04 · 分组排练</figcaption>
@@ -1014,16 +977,13 @@
                             <span class="poster__no">05</span>
                             <span class="poster__line"></span>
                           </span>
-                          <video
+                          <img
                             class="hover-preview"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            poster="./assets/video-posters/dance-05.webp"
-                          >
-                            <source src="./assets/videos/dance/d26d24d2993f65d2562d170936f6af86.mp4?v=20261201-mediafix" type="video/mp4" />
-                          </video>
+                            src="./assets/video-posters/dance-05.webp"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <span class="play-icon"><span>▶</span><small>PLAY</small></span>
                         </div>
                         <figcaption>DANCE / 05 · 细节纠正</figcaption>
@@ -1043,16 +1003,13 @@
                             <span class="poster__no">06</span>
                             <span class="poster__line"></span>
                           </span>
-                          <video
+                          <img
                             class="hover-preview"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            poster="./assets/video-posters/dance-06.webp"
-                          >
-                            <source src="./assets/videos/dance/d31028f9083fe80f73f4be6ca7b15562.mp4?v=20261201-mediafix" type="video/mp4" />
-                          </video>
+                            src="./assets/video-posters/dance-06.webp"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <span class="play-icon"><span>▶</span><small>PLAY</small></span>
                         </div>
                         <figcaption>DANCE / 06 · 完整串排</figcaption>
@@ -1072,16 +1029,13 @@
                             <span class="poster__no">07</span>
                             <span class="poster__line"></span>
                           </span>
-                          <video
+                          <img
                             class="hover-preview"
-                            muted
-                            loop
-                            playsinline
-                            preload="none"
-                            poster="./assets/video-posters/dance-07.webp"
-                          >
-                            <source src="./assets/videos/dance/ebfbd2bad22591c0bb58cca8c465ba73.mp4?v=20261201-mediafix" type="video/mp4" />
-                          </video>
+                            src="./assets/video-posters/dance-07.webp"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
                           <span class="play-icon"><span>▶</span><small>PLAY</small></span>
                         </div>
                         <figcaption>DANCE / 07 · 舞台呈现</figcaption>
@@ -1340,12 +1294,12 @@
         </button>
         <video
           controls
-          preload="metadata"
+          preload="none"
           playsinline
           poster="./assets/video-posters/ai-drama-01.webp"
           aria-label="作品视频播放器"
         >
-          <source src="" type="video/mp4" />
+          <source type="video/mp4" />
         </video>
       </div>
     </div>
@@ -1452,8 +1406,8 @@
                 class="proposal-stage__image"
                 data-proposal-image
                 src="./assets/portfolio/roommates-daily/preview/slide-01-1280.webp"
-                width="1920"
-                height="1080"
+                width="1600"
+                height="900"
                 alt="《同屋日常》项目视觉提案封面"
                 draggable="false"
                 decoding="async"
@@ -1534,6 +1488,5 @@
     <div class="toast" role="status" aria-live="polite" aria-atomic="true">
       <span data-toast-text></span>
     </div>
-    <script type="module" src="./carousel/FlexCarousel.js?v=20261227-modular-init"></script>
   </body>
 </html>

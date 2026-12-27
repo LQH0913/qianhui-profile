@@ -114,6 +114,19 @@ for (const bvid of [
     throw new Error(`Missing Bilibili mapping for ${bvid}`);
   }
 }
+if (
+  !script.includes("&high_quality=1&danmaku=0") ||
+  script.includes("autoplay=1")
+) {
+  throw new Error("Bilibili player parameters are not mobile-safe");
+}
+if (
+  /<script[^>]+src="\.\/carousel\/FlexCarousel\.js/.test(html) ||
+  !html.includes('data-carousel-entry="./carousel/FlexCarousel.js') ||
+  !script.includes("function initLazyCarousel")
+) {
+  throw new Error("The heavy carousel module must load on demand");
+}
 
 for (const match of html.matchAll(
   /(?<path>\.\/assets\/[A-Za-z0-9_./-]+\.(?:mp4|png|jpe?g|webp|pdf|pptx))/gi,
@@ -127,16 +140,24 @@ for (const match of carousel.matchAll(
   references.add(match.groups.path);
 }
 
-const previewSources = [
-  ...html.matchAll(
-    /<video\b[^>]*class="hover-preview"[^>]*>[\s\S]*?<source\s+src="([^"]*)"/g,
-  ),
-];
-if (previewSources.length !== 15) {
-  throw new Error(`Expected 15 preview videos, found ${previewSources.length}`);
+const previewImages = [
+  ...html.matchAll(/<img\b[^>]*class="hover-preview"[^>]*>/gs),
+].map((match) => match[0]);
+if (previewImages.length !== 15) {
+  throw new Error(`Expected 15 lightweight preview images, found ${previewImages.length}`);
 }
-if (previewSources.some((match) => !match[1])) {
-  throw new Error("One or more preview videos have an empty source path");
+if (
+  previewImages.some(
+    (tag) =>
+      !/\bloading="lazy"/.test(tag) ||
+      !/\bdecoding="async"/.test(tag) ||
+      !/\bsrc="\.\/assets\/video-posters\//.test(tag),
+  )
+) {
+  throw new Error("A card preview image is not lazy, async, or local");
+}
+if (/<video\b[^>]*class="hover-preview"/.test(html)) {
+  throw new Error("Cards must not instantiate video elements before playback");
 }
 
 const videoTags = [...html.matchAll(/<video\b[^>]*>/gs)].map((match) => match[0]);
@@ -151,12 +172,17 @@ const imageTags = [...html.matchAll(/<img\b[^>]*>/gs)].map((match) => match[0]);
 if (imageTags.some((tag) => !/\balt="[^"]*"/.test(tag))) {
   throw new Error("An image is missing an alt attribute");
 }
+imageTags.slice(1).forEach((tag, index) => {
+  if (!/\bloading="lazy"/.test(tag) || !/\bdecoding="async"/.test(tag)) {
+    throw new Error(`Below-fold image ${index + 2} is missing lazy/async`);
+  }
+});
 
 for (let page = 1; page <= 12; page += 1) {
   const number = String(page).padStart(2, "0");
   for (const relativePath of [
     `assets/portfolio/roommates-daily/preview/slide-${number}-1280.webp`,
-    `assets/portfolio/roommates-daily/preview/slide-${number}-1920.webp`,
+    `assets/portfolio/roommates-daily/preview/slide-${number}-1600.webp`,
     `assets/portfolio/roommates-daily/thumbs/slide-${number}.webp`,
   ]) {
     if (!statSync(resolve(root, relativePath), { throwIfNoEntry: false })?.isFile()) {

@@ -625,7 +625,7 @@
       pages: workProjects
         .filter((project) => project.countMode === "pages")
         .reduce((total, project) => total + project.count, 0),
-      trailers: $$("[data-trailer-video]").length,
+      trailers: $$("[data-roommates-trailer]").length,
     };
 
     $$("[data-hero-metric]").forEach((node) => {
@@ -652,7 +652,6 @@
     const caption = $("[data-work-caption]");
     const clipCount = $("[data-work-count]");
     const workIndexCounter = $("[data-work-index-counter]");
-    const trailerVideo = $("[data-trailer-video]", sheet);
     if (
       !rows.length ||
       rows.length !== workProjects.length ||
@@ -687,10 +686,6 @@
       const project = workProjects[index];
       const activeVideos = videoSets[index];
       if (!project || !activeVideos) return;
-      if (index !== 0 && trailerVideo && !trailerVideo.paused) {
-        trailerVideo.pause();
-      }
-
       selectedIndex = index;
       portfolioState.selectedIndex = index;
       rows.forEach((item, itemIndex) => {
@@ -844,9 +839,6 @@
       throw new Error("Bilibili player markup is incomplete.");
     }
 
-    const trailerVideo = trailer ? $("[data-trailer-video]", trailer) : null;
-    if (trailerVideo) trailerVideo.controls = false;
-
     const backgroundRegions = [
       $(".site-header"),
       $("#main-content"),
@@ -876,7 +868,7 @@
       frame = document.createElement("iframe");
       frame.src = `${PLAYER_BASE}?bvid=${encodeURIComponent(
         bvid,
-      )}&autoplay=1&high_quality=1`;
+      )}&high_quality=1&danmaku=0`;
       frame.title = `${title} · B站播放器`;
       frame.className = "bilibili-player__iframe";
       frame.setAttribute(
@@ -1046,7 +1038,7 @@
       new URL(relativePath, portfolioAssetBase).href;
     const slideImagePath = (index, cacheBust) => {
       const src = resolveProposalAsset(
-        `preview/slide-${padNumber(index + 1)}-1920.webp`,
+        `preview/slide-${padNumber(index + 1)}-1600.webp`,
       );
       return cacheBust ? `${src}?retry=${cacheBust}` : src;
     };
@@ -1270,7 +1262,6 @@
 
     const openViewer = (trigger) => {
       lastTrigger = trigger;
-      $("[data-trailer-video]")?.pause();
       document.body.classList.add("is-proposal-open");
       if (!modal.open) modal.showModal();
       showSlide(0, { preview: true });
@@ -1390,6 +1381,44 @@
     } else {
       window.setTimeout(warmFirstSlide, 500);
     }
+  }
+
+  function initLazyCarousel() {
+    const mount = $("#arch-carousel-root");
+    const entryHost = mount?.closest("[data-carousel-entry]");
+    const entry = entryHost?.dataset.carouselEntry;
+    if (!mount || !entryHost || !entry) return;
+
+    let started = false;
+    let observer;
+    const load = () => {
+      if (started) return;
+      started = true;
+      observer?.disconnect();
+      const moduleUrl = new URL(entry, document.baseURI).href;
+      import(moduleUrl)
+        .then(() => {
+          entryHost.dataset.carouselState = "loaded";
+        })
+        .catch((error) => {
+          console.error("[portfolio:carousel] Failed to load gallery.", error);
+          entryHost.dataset.carouselState = "error";
+        });
+    };
+
+    if (!("IntersectionObserver" in window)) {
+      load();
+      return;
+    }
+
+    entryHost.dataset.carouselState = "pending";
+    observer = new IntersectionObserver(
+      (records) => {
+        if (records.some((record) => record.isIntersecting)) load();
+      },
+      { rootMargin: "320px 0px" },
+    );
+    observer.observe(mount);
   }
 
   function initCursor() {
@@ -1874,6 +1903,7 @@
       ["video", initVideoPlayer],
       ["workPreview", initWorkPreview],
       ["workFilters", initWorkFilters],
+      ["carousel", initLazyCarousel],
       ["bilibili", initBilibiliPlayers],
       ["proposal", initProposalViewer],
       ["cursor", initCursor],
