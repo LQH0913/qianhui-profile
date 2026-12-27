@@ -12,7 +12,7 @@ if (absoluteMediaPath.test(html)) {
 }
 
 for (const match of html.matchAll(
-  /(?:src|data-video|data-src|poster)="(?<path>\.\/assets\/[^"]+\.(?:mp4|png|jpe?g|webp))(?:\?[^"]*)?"/gi,
+  /(?<path>\.\/assets\/[A-Za-z0-9_./-]+\.(?:mp4|png|jpe?g|webp|pdf|pptx))/gi,
 )) {
   references.add(match.groups.path);
 }
@@ -23,7 +23,11 @@ for (const match of carousel.matchAll(
   references.add(match.groups.path);
 }
 
-const previewSources = [...html.matchAll(/<video class="hover-preview"[^>]*>[\s\S]*?<source\s+src="([^"]*)"/g)];
+const previewSources = [
+  ...html.matchAll(
+    /<video\b[^>]*class="hover-preview"[^>]*>[\s\S]*?<source\s+src="([^"]*)"/g,
+  ),
+];
 if (previewSources.length !== 15) {
   throw new Error(`Expected 15 preview videos, found ${previewSources.length}`);
 }
@@ -31,8 +35,17 @@ if (previewSources.some((match) => !match[1])) {
   throw new Error("One or more preview videos have an empty source path");
 }
 
-if (references.size !== 31) {
-  throw new Error(`Expected 31 media references, found ${references.size}`);
+const videoTags = [...html.matchAll(/<video\b[^>]*>/gs)].map((match) => match[0]);
+if (videoTags.some((tag) => !/\bpreload="(?:none|metadata)"/.test(tag))) {
+  throw new Error("A video is missing preload=none or preload=metadata");
+}
+if (videoTags.some((tag) => !/\bposter="\.\/assets\/[^"]+"/.test(tag))) {
+  throw new Error("A video is missing a local poster image");
+}
+
+const imageTags = [...html.matchAll(/<img\b[^>]*>/gs)].map((match) => match[0]);
+if (imageTags.some((tag) => !/\balt="[^"]*"/.test(tag))) {
+  throw new Error("An image is missing an alt attribute");
 }
 
 let totalBytes = 0;

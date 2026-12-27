@@ -1378,19 +1378,19 @@ export default FlexCarousel;
 
 const carouselItems = [
   {
-    src: '/assets/carousel/iridescence.jpg',
+    src: './assets/carousel/iridescence.webp?v=20261227-profile-polish',
     alt: 'An iridescent chrome sculpture of a head',
     title: 'Iridescence',
     subtitle: 'Portra study 01'
   },
   {
-    src: '/assets/carousel/white-room.jpg',
+    src: './assets/carousel/white-room.webp?v=20261227-profile-polish',
     alt: 'A figure standing on a white studio set',
     title: 'White Room',
     subtitle: 'Portra study 02'
   },
   {
-    src: '/assets/carousel/clay-study.jpg',
+    src: './assets/carousel/clay-study.webp?v=20261227-profile-polish',
     alt: 'A clay bust shown in profile',
     title: 'Clay Study',
     subtitle: 'Studio 04'

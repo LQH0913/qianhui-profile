@@ -625,20 +625,21 @@ svg {
 .countdown-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 18px;
-  padding-inline: 12px;
+  gap: 8px 10px;
+  padding-inline: 6px;
 }
 
 .countdown-unit {
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 7px;
+  gap: 5px;
+  white-space: nowrap;
 }
 
 .countdown-unit strong {
   color: var(--plum);
-  font-size: 27px;
+  font-size: 25px;
   font-weight: 700;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -647,8 +648,9 @@ svg {
 
 .countdown-unit small {
   color: var(--gold);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .countdown-card__marker {
@@ -963,6 +965,78 @@ svg {
   font-weight: 400;
   line-height: 1.1;
   letter-spacing: -0.025em;
+}
+
+.work .section-header {
+  margin-bottom: 22px;
+}
+
+.work-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: clamp(42px, 5vw, 62px);
+}
+
+.work-filters__label {
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.work-filter {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  background: color-mix(in srgb, var(--paper) 62%, transparent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 220ms ease,
+    transform 220ms var(--ease-spring);
+}
+
+.work-filter > span {
+  color: var(--gold);
+  font-family: var(--font-accent);
+  font-size: 11px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.work-filter:hover {
+  border-color: rgba(196, 160, 88, 0.58);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+
+.work-filter.is-active {
+  border-color: var(--ink);
+  color: var(--white);
+  background: var(--ink);
+  box-shadow: 0 9px 20px rgba(43, 38, 32, 0.14);
+}
+
+.work-filter.is-active > span {
+  color: var(--gold-soft);
+}
+
+.work-filter:focus-visible {
+  outline: 2px solid var(--plum);
+  outline-offset: 3px;
 }
 
 .about__grid {
@@ -2035,6 +2109,11 @@ svg {
   opacity: 1;
 }
 
+.work-video-card:hover .hover-preview,
+.work-video-card:focus-visible .hover-preview {
+  opacity: 1;
+}
+
 .play-icon {
   position: absolute;
   z-index: 2;
@@ -2522,7 +2601,7 @@ body.is-proposal-open {
   visibility: hidden;
   transition:
     opacity 220ms ease,
-    visibility 220ms ease;
+    visibility 0s linear 220ms;
   backdrop-filter: blur(8px);
 }
 
@@ -2530,6 +2609,9 @@ body.is-proposal-open {
   opacity: 1;
   pointer-events: auto;
   visibility: visible;
+  transition:
+    opacity 220ms ease,
+    visibility 0s linear 0s;
 }
 
 .modal-inner {
@@ -2899,11 +2981,20 @@ body.is-proposal-open {
   opacity: 0.25;
 }
 
+.proposal-stage[data-error="true"] .proposal-stage__image {
+  opacity: 0;
+}
+
 .proposal-stage__status {
   position: absolute;
   z-index: 2;
   bottom: 14px;
   left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   max-width: calc(100% - 28px);
   margin: 0;
   padding: 7px 12px;
@@ -2924,10 +3015,46 @@ body.is-proposal-open {
     transform 160ms ease;
 }
 
+.proposal-stage__retry {
+  min-height: 25px;
+  padding: 0 10px;
+  border: 1px solid rgba(196, 160, 88, 0.52);
+  border-radius: var(--radius-pill);
+  color: var(--gold-soft);
+  background: rgba(196, 160, 88, 0.12);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.proposal-stage__retry[hidden] {
+  display: none;
+}
+
+.proposal-stage__retry:hover,
+.proposal-stage__retry:focus-visible {
+  border-color: var(--gold);
+  color: var(--ink);
+  background: var(--gold);
+}
+
+.proposal-stage__retry:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 2px;
+}
+
 .proposal-stage[data-loading="true"] .proposal-stage__status,
 .proposal-stage[data-error="true"] .proposal-stage__status {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+.proposal-stage[data-error="true"] .proposal-stage__status {
+  pointer-events: auto;
 }
 
 .proposal-modal__footer {
@@ -3180,7 +3307,7 @@ html.has-custom-cursor body.is-proposal-open .proposal-stage[data-zoomed="true"]
 
 .toast {
   position: fixed;
-  z-index: 200;
+  z-index: 1200;
   bottom: 28px;
   left: 50%;
   max-width: calc(100% - 32px);

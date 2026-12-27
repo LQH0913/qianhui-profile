@@ -32,41 +32,6 @@
       ),
     ) || 76;
 
-  function updateClock() {
-    const time = new Intl.DateTimeFormat("zh-CN", {
-      timeZone: "Asia/Shanghai",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false,
-    }).format(new Date());
-    $$("[data-local-time]").forEach((node) => {
-      node.textContent = time;
-    });
-  }
-
-  function updateCountdown() {
-    const target = new Date("2026-06-30T23:59:59+08:00").getTime();
-    const distance = Math.max(0, target - Date.now());
-    const units = {
-      days: Math.floor(distance / 86_400_000),
-      hours: Math.floor((distance / 3_600_000) % 24),
-      minutes: Math.floor((distance / 60_000) % 60),
-      seconds: Math.floor((distance / 1_000) % 60),
-    };
-
-    Object.entries(units).forEach(([unit, value]) => {
-      const node = $(`[data-countdown="${unit}"]`);
-      if (node) node.textContent = String(value).padStart(2, "0");
-    });
-
-    const status = $("[data-countdown-status]");
-    if (status) {
-      status.textContent =
-        distance === 0 ? "已到达 2026.06.30" : "距 2026.06.30";
-    }
-  }
-
   function scrollToSection(id) {
     if (id === "hero") {
       window.scrollTo({
@@ -192,14 +157,6 @@
     }
   }
 
-  function initPlaceholders() {
-    $$("[data-placeholder]").forEach((button) => {
-      button.addEventListener("click", () => {
-        showToast(button.dataset.placeholder);
-      });
-    });
-  }
-
   async function copyToClipboard(text) {
     if (navigator.clipboard?.writeText && window.isSecureContext) {
       try {
@@ -214,10 +171,15 @@
     input.value = text;
     input.setAttribute("readonly", "");
     input.style.position = "fixed";
+    input.style.top = "0";
+    input.style.left = "-9999px";
     input.style.opacity = "0";
+    input.style.fontSize = "16px";
     input.style.pointerEvents = "none";
     document.body.appendChild(input);
+    input.focus({ preventScroll: true });
     input.select();
+    input.setSelectionRange(0, text.length);
 
     let copied = false;
     try {
@@ -235,22 +197,9 @@
     wechatButton.addEventListener("click", async () => {
       const wechatId = wechatButton.dataset.copyWechat;
       const copied = await copyToClipboard(wechatId);
-      showToast(
-        copied
-          ? `微信号已复制：${wechatId}`
-          : `微信号：${wechatId}`,
-      );
+      showToast(copied ? "已复制微信号" : `复制失败，请手动复制：${wechatId}`);
+      wechatButton.focus({ preventScroll: true });
     });
-  }
-
-  function releasePreviewVideo(previewVideo, card) {
-    if (!previewVideo) return;
-    const previewSource = $("source", previewVideo);
-    previewVideo.pause();
-    previewSource?.removeAttribute("src");
-    previewVideo.removeAttribute("src");
-    previewVideo.load();
-    card?.classList.remove("is-previewing");
   }
 
   function waitForVideoMetadata(video, timeoutMs = 20000) {
@@ -336,24 +285,51 @@
       return;
     }
 
+    const backgroundRegions = [
+      $(".site-header"),
+      $("#main-content"),
+      $(".page-status"),
+    ].filter(Boolean);
     let lastTrigger = null;
-    let hoverRequest = 0;
     let modalRequest = 0;
+
+    const setBackgroundInert = (inert) => {
+      backgroundRegions.forEach((region) => {
+        region.inert = inert;
+      });
+    };
+
+    const getFocusableElements = () =>
+      $$(
+        "button:not([disabled]), a[href], video[controls], [tabindex]:not([tabindex='-1'])",
+        modal,
+      ).filter(
+        (element) =>
+          !element.hidden &&
+          element.getClientRects().length > 0 &&
+          getComputedStyle(element).visibility !== "hidden",
+      );
 
     const openModal = (card) => {
       const videoSrc = card.dataset.video;
       if (!videoSrc) return;
 
-      hoverRequest += 1;
-      releasePreviewVideo($(".hover-preview", card), card);
       lastTrigger = card;
       const request = ++modalRequest;
+      const poster = $(".hover-preview", card)?.getAttribute("poster");
       modalTitle.textContent =
         card.dataset.videoTitle || "Selected Work · Playback";
+      if (poster) modalVideo.poster = poster;
       modal.classList.add("open");
       modal.setAttribute("aria-hidden", "false");
       document.body.classList.add("is-video-modal-open");
+      setBackgroundInert(true);
       modal.focus({ preventScroll: true });
+      window.requestAnimationFrame(() => {
+        if (modal.classList.contains("open")) {
+          closeButton.focus({ preventScroll: true });
+        }
+      });
       void loadAndPlayVideo(
         modalVideo,
         modalSource,
@@ -376,6 +352,7 @@
       modal.classList.remove("open");
       modal.setAttribute("aria-hidden", "true");
       document.body.classList.remove("is-video-modal-open");
+      setBackgroundInert(false);
       modalVideo.pause();
       modalSource.removeAttribute("src");
       modalVideo.removeAttribute("src");
@@ -384,60 +361,7 @@
       lastTrigger = null;
     };
 
-    const previewHandlers = new Map();
-
     cards.forEach((card) => {
-      const hoverVideo = $(".hover-preview", card);
-      const hoverSource = hoverVideo ? $("source", hoverVideo) : null;
-      if (!hoverVideo || !hoverSource) return;
-
-      let previewActive = false;
-
-      const startPreview = async () => {
-        if (previewActive) return;
-        previewActive = true;
-        const videoSrc = card.dataset.video;
-        if (!videoSrc) {
-          previewActive = false;
-          return;
-        }
-
-        const request = ++hoverRequest;
-        $$(".work-video-card.is-previewing").forEach((otherCard) => {
-          if (otherCard !== card) {
-            releasePreviewVideo($(".hover-preview", otherCard), otherCard);
-          }
-        });
-
-        card.classList.add("is-previewing");
-        const playing = await loadAndPlayVideo(
-          hoverVideo,
-          hoverSource,
-          videoSrc,
-          () =>
-            request === hoverRequest &&
-            card.classList.contains("is-previewing"),
-        );
-        if (!playing && request === hoverRequest) {
-          previewActive = false;
-          card.classList.remove("is-previewing");
-        }
-      };
-
-      const stopPreview = () => {
-        previewActive = false;
-        hoverRequest += 1;
-        releasePreviewVideo(hoverVideo, card);
-      };
-
-      card.addEventListener("mouseenter", startPreview);
-      card.addEventListener("pointerenter", (event) => {
-        if (event.pointerType !== "touch") startPreview();
-      });
-      card.addEventListener("mouseleave", stopPreview);
-      card.addEventListener("pointerleave", stopPreview);
-      previewHandlers.set(card, { startPreview, stopPreview });
-
       card.addEventListener("click", () => {
         openModal(card);
       });
@@ -449,25 +373,6 @@
         }
       });
     });
-
-    document.addEventListener(
-      "pointermove",
-      (event) => {
-        if (event.pointerType === "touch") return;
-        const hoveredCard = document
-          .elementsFromPoint(event.clientX, event.clientY)
-          .map((element) => element.closest(".work-video-card[data-video]"))
-          .find(Boolean);
-        const activePreview = $(".work-video-card.is-previewing");
-
-        if (hoveredCard && previewHandlers.has(hoveredCard)) {
-          previewHandlers.get(hoveredCard).startPreview();
-        } else if (activePreview) {
-          previewHandlers.get(activePreview)?.stopPreview();
-        }
-      },
-      { passive: true },
-    );
 
     closeButton.addEventListener("click", closeModal);
     modal.addEventListener("click", (event) => {
@@ -483,7 +388,33 @@
         return;
       }
 
+      if (event.key === "Tab") {
+        const focusable = getFocusableElements();
+        if (!focusable.length) {
+          event.preventDefault();
+          modal.focus({ preventScroll: true });
+          return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+        if (
+          (event.shiftKey && (active === first || !modal.contains(active))) ||
+          (!event.shiftKey && (active === last || !modal.contains(active)))
+        ) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+        return;
+      }
+
       if (event.key === " " || event.code === "Space") {
+        if (
+          event.target instanceof Element &&
+          event.target.closest("button, a, input, select, textarea, video")
+        ) {
+          return;
+        }
         event.preventDefault();
         if (event.repeat) return;
         if (modalVideo.paused) {
@@ -497,110 +428,338 @@
     });
   }
 
+  const portfolioAssetBase = "./assets/portfolio/roommates-daily";
+  const padNumber = (value) => String(value).padStart(2, "0");
+  const proposalSlides = [
+    {
+      label: "项目封面",
+      alt: "《同屋日常》项目视觉提案封面",
+    },
+    {
+      label: "视觉系统与传播延展",
+      alt: "《同屋日常》视觉系统、主视觉与传播物料总览",
+    },
+    {
+      label: "节目视觉概念总览",
+      alt: "《同屋日常》节目视觉概念与场景氛围总览",
+    },
+    {
+      label: "全案视觉应用概览",
+      alt: "《同屋日常》策划信息与视觉应用综合展示",
+    },
+    {
+      label: "生活场景：共同生活的空间",
+      alt: "《同屋日常》暖色客厅与无障碍生活空间场景",
+    },
+    {
+      label: "日常切片：相处与分工",
+      alt: "《同屋日常》一起做饭、分工与相处的生活切片",
+    },
+    {
+      label: "一页看懂《同屋日常》",
+      alt: "《同屋日常》6个人、21天、1间屋与4条规则节目概览",
+    },
+    {
+      label: "核心表达：先问一句，再一起过",
+      alt: "《同屋日常》核心表达“先问一句，再一起过”",
+    },
+    {
+      label: "四条规则，让生活可以被协商",
+      alt: "《同屋日常》全员公约、先问一句、暂停卡与夜谈轮值四条规则",
+    },
+    {
+      label: "21 天关系曲线",
+      alt: "《同屋日常》从客气到把话说开的21天关系曲线",
+    },
+    {
+      label: "节目模式",
+      alt: "《同屋日常》6乘21乘1加4的节目模式",
+    },
+    {
+      label: "封底 · 不同的身体，同一个家",
+      alt: "《同屋日常》封底：不同的身体，同一个家",
+    },
+  ];
   const workProjects = [
     {
+      title: "《同屋日常》原创慢生活观察类综艺策划",
       caption:
         "01 / 《同屋日常》原创慢生活观察类综艺策划 · 关注不同表达方式下的日常相处、生活体验与情感交流。",
+      category: "proposal",
+      type: "Plan",
+      year: "2026",
+      countMode: "pages",
       rotation: -2.1,
-      clipCount: 12,
-      countLabel: "12 页视觉提案",
     },
     {
+      title: "自制 AI 短剧",
       caption: "02 / 自制 AI 短剧 · 用生成影像搭起一个小小剧场。",
+      category: "screen",
+      type: "AI Film",
+      year: "2026",
+      countMode: "clips",
       rotation: -2.1,
-      clipCount: 1,
     },
     {
+      title: "自剪 Vlog",
       caption: "03 / 自剪 Vlog · 收集日常，也重新安排它们的呼吸。",
+      category: "screen",
+      type: "Video",
+      year: "2026",
+      countMode: "clips",
       rotation: -3.3,
-      clipCount: 3,
     },
     {
+      title: "舞台表演",
       caption: "04 / 舞台表演 · 灯光亮起，让身体接住每一个节拍。",
+      category: "stage",
+      type: "Stage",
+      year: "2025",
+      countMode: "clips",
       rotation: -3.8,
-      clipCount: 4,
     },
     {
+      title: "舞蹈教学与队形设计",
       caption: "05 / 舞蹈教学与队形设计 · 把动作整理成清晰结构，再让每个人一起完成。",
+      category: "stage",
+      type: "Dance",
+      year: "2025",
+      countMode: "clips",
       rotation: -2.4,
-      clipCount: 7,
     },
   ];
 
   function initWorkPreview() {
     const rows = $$(".work-row");
+    const projectRows = rows.map((row) => ({
+      row,
+      item: row.closest("li"),
+    }));
     const videoSets = $$(".work-video-set");
+    const filterButtons = $$("[data-work-filter]");
     const sheet = $(".contact-sheet");
     const caption = $("[data-work-caption]");
     const clipCount = $("[data-work-count]");
+    const workIndexCounter = $("[data-work-index-counter]");
     const trailerVideo = $("[data-trailer-video]", sheet);
-    if (!rows.length || !videoSets.length || !sheet || !caption) return;
-
-    const projectCountLabel = (project) =>
-      project.countLabel || `${project.clipCount} 个片段`;
-
-    if (clipCount && workProjects[0]) {
-      clipCount.textContent = projectCountLabel(workProjects[0]);
+    if (
+      !rows.length ||
+      rows.length !== workProjects.length ||
+      videoSets.length !== workProjects.length ||
+      !sheet ||
+      !caption
+    ) {
+      return;
     }
 
-    rows.forEach((row) => {
-      row.addEventListener("click", () => {
-        const index = Number(row.dataset.workIndex);
-        const project = workProjects[index];
-        const activeVideos = videoSets[index];
-        if (!project || !activeVideos) return;
-        if (index !== 0 && trailerVideo && !trailerVideo.paused) {
-          trailerVideo.pause();
-        }
+    workProjects.forEach((project, index) => {
+      project.count =
+        project.countMode === "pages"
+          ? proposalSlides.length
+          : $$(
+              ".work-video-card[data-video]",
+              videoSets[index],
+            ).length;
+    });
 
-        rows.forEach((item) => {
-          const selected = item === row;
-          item.classList.toggle("is-selected", selected);
-          if (selected) item.setAttribute("aria-current", "true");
-          else item.removeAttribute("aria-current");
+    const projectCountLabel = (project) =>
+      project.countMode === "pages"
+        ? `${project.count} 页视觉提案`
+        : `${project.count} 个片段`;
+    const projectMeta = (project) =>
+      `${project.type} · ${project.year} · ${project.count} ${
+        project.countMode === "pages"
+          ? "pages"
+          : project.count === 1
+            ? "clip"
+            : "clips"
+      }`;
+
+    let layoutRefreshFrame = 0;
+    const refreshScrollLayout = () => {
+      if (!ScrollTrigger) return;
+      window.cancelAnimationFrame(layoutRefreshFrame);
+      layoutRefreshFrame = window.requestAnimationFrame(() => {
+        layoutRefreshFrame = window.requestAnimationFrame(() => {
+          layoutRefreshFrame = 0;
+          ScrollTrigger.refresh();
         });
+      });
+    };
 
-        caption.textContent = project.caption;
-        if (clipCount) {
-          clipCount.textContent = projectCountLabel(project);
-        }
+    const updatePortfolioSummary = () => {
+      const clipTotal = workProjects
+        .filter((project) => project.countMode === "clips")
+        .reduce((total, project) => total + project.count, 0);
+      const pageTotal = workProjects
+        .filter((project) => project.countMode === "pages")
+        .reduce((total, project) => total + project.count, 0);
+      const metrics = {
+        categories: workProjects.length,
+        clips: clipTotal,
+        pages: pageTotal,
+        trailers: $$("[data-trailer-video]").length,
+      };
+      $$("[data-hero-metric]").forEach((node) => {
+        const value = metrics[node.dataset.heroMetric];
+        if (Number.isFinite(value)) node.textContent = padNumber(value);
+      });
 
-        $$(".work-video-card", sheet).forEach((card) => {
-          releasePreviewVideo($(".hover-preview", card), card);
-        });
-        videoSets.forEach((videoSet, setIndex) => {
-          videoSet.hidden = setIndex !== index;
-        });
+      const filterCounts = { all: workProjects.length };
+      workProjects.forEach((project) => {
+        filterCounts[project.category] =
+          (filterCounts[project.category] || 0) + 1;
+      });
+      $$("[data-filter-count]").forEach((node) => {
+        const value = filterCounts[node.dataset.filterCount] || 0;
+        node.textContent = padNumber(value);
+      });
+    };
 
-        const videoCards = $$(".work-video-card", activeVideos);
+    projectRows.forEach(({ row, item }, index) => {
+      const project = workProjects[index];
+      const meta = $("[data-work-meta]", row);
+      item.dataset.workCategory = project.category;
+      if (meta) meta.textContent = projectMeta(project);
+      row.setAttribute(
+        "aria-label",
+        project.category === "proposal"
+          ? `查看${project.title}，${project.count} 页视觉提案`
+          : `预览作品：${project.title}，${project.count} 个片段`,
+      );
+    });
 
-        if (gsap && !reduceMotion) {
-          gsap.fromTo(
-            videoCards,
-            {
-              autoAlpha: 0,
-              y: 16,
-              rotation: (cardIndex) => [-1.2, 1, -0.6][cardIndex % 3],
-            },
-            {
-              autoAlpha: 1,
-              y: 0,
-              rotation: (cardIndex) => [0, 0.7, -0.6][cardIndex % 3],
-              duration: 0.46,
-              stagger: 0.045,
-              ease: "power3.out",
-              overwrite: "auto",
-            },
-          );
-          gsap.to(sheet, {
-            rotation: project.rotation,
-            duration: 0.55,
+    let activeFilter = "all";
+    let selectedIndex = Math.max(
+      0,
+      rows.findIndex((row) => row.classList.contains("is-selected")),
+    );
+
+    const selectProject = (index, { animate = true } = {}) => {
+      const project = workProjects[index];
+      const activeVideos = videoSets[index];
+      if (!project || !activeVideos) return;
+      if (index !== 0 && trailerVideo && !trailerVideo.paused) {
+        trailerVideo.pause();
+      }
+
+      selectedIndex = index;
+      rows.forEach((item, itemIndex) => {
+        const selected = itemIndex === index;
+        item.classList.toggle("is-selected", selected);
+        if (selected) item.setAttribute("aria-current", "true");
+        else item.removeAttribute("aria-current");
+      });
+
+      caption.textContent = project.caption;
+      if (clipCount) clipCount.textContent = projectCountLabel(project);
+      if (workIndexCounter) {
+        workIndexCounter.textContent = `${padNumber(index + 1)} / ${padNumber(
+          workProjects.length,
+        )}`;
+      }
+
+      videoSets.forEach((videoSet, setIndex) => {
+        videoSet.hidden = setIndex !== index;
+      });
+
+      const revealTargets =
+        index === 0
+          ? $$(".roommates-trailer, .project-entry-card", activeVideos)
+          : $$(".work-video-card", activeVideos);
+      const usesCardRotation = index !== 0;
+
+      if (gsap && !reduceMotion && animate) {
+        gsap.fromTo(
+          revealTargets,
+          {
+            autoAlpha: 0,
+            y: 16,
+            rotation: usesCardRotation
+              ? (cardIndex) => [-1.2, 1, -0.6][cardIndex % 3]
+              : 0,
+          },
+          {
+            autoAlpha: 1,
+            y: 0,
+            rotation: usesCardRotation
+              ? (cardIndex) => [0, 0.7, -0.6][cardIndex % 3]
+              : 0,
+            duration: 0.46,
+            stagger: 0.045,
             ease: "power3.out",
             overwrite: "auto",
-          });
-        }
+          },
+        );
+        gsap.to(sheet, {
+          rotation: project.rotation,
+          duration: 0.55,
+          ease: "power3.out",
+          overwrite: "auto",
+        });
+      }
+      refreshScrollLayout();
+    };
+
+    const matchingIndexes = (filter) =>
+      workProjects
+        .map((project, index) => ({ project, index }))
+        .filter(
+          ({ project }) =>
+            filter === "all" || project.category === filter,
+        )
+        .map(({ index }) => index);
+
+    const applyFilter = (filter) => {
+      const available = matchingIndexes(filter);
+      if (!available.length) return;
+      activeFilter = filter;
+      filterButtons.forEach((button) => {
+        const active = button.dataset.workFilter === activeFilter;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+
+      projectRows.forEach(({ item }, index) => {
+        item.hidden = !available.includes(index);
+      });
+      if (!available.includes(selectedIndex)) {
+        selectProject(available[0]);
+      }
+
+      if (gsap && !reduceMotion) {
+        const visibleItems = available.map(
+          (index) => projectRows[index].item,
+        );
+        gsap.fromTo(
+          visibleItems,
+          { autoAlpha: 0, y: 12 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.36,
+            stagger: 0.05,
+            ease: "power2.out",
+            overwrite: "auto",
+            clearProps: "transform,opacity,visibility",
+          },
+        );
+      }
+      refreshScrollLayout();
+    };
+
+    rows.forEach((row, index) => {
+      row.addEventListener("click", () => selectProject(index));
+    });
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        applyFilter(button.dataset.workFilter || "all");
       });
     });
+
+    updatePortfolioSummary();
+    selectProject(selectedIndex, { animate: false });
+    applyFilter(activeFilter);
   }
 
   function initRoommatesTrailer() {
@@ -731,9 +890,13 @@
     const surface = $("[data-proposal-surface]", modal);
     const image = $("[data-proposal-image]", modal);
     const status = $("[data-proposal-status]", modal);
+    const statusText = $("[data-proposal-status-text]", modal);
+    const retryButton = $("[data-proposal-retry]", modal);
     const caption = $("[data-proposal-caption]", modal);
     const currentLabel = $("[data-proposal-current-label]", modal);
     const currentCount = $("[data-proposal-current]", modal);
+    const totalCount = $("[data-proposal-total]", modal);
+    const countLabel = $("[data-proposal-count-label]", modal);
     const thumbsRoot = $("[data-proposal-thumbs]", modal);
     const previousButton = $("[data-proposal-prev]", modal);
     const nextButton = $("[data-proposal-next]", modal);
@@ -747,9 +910,13 @@
       !surface ||
       !image ||
       !status ||
+      !statusText ||
+      !retryButton ||
       !caption ||
       !currentLabel ||
       !currentCount ||
+      !totalCount ||
+      !countLabel ||
       !thumbsRoot ||
       !previousButton ||
       !nextButton ||
@@ -761,61 +928,18 @@
       return;
     }
 
-    const assetBase = "./assets/portfolio/roommates-daily";
-    const proposalSlides = [
-      {
-        label: "项目封面",
-        alt: "《同屋日常》项目视觉提案封面",
-      },
-      {
-        label: "视觉系统与传播延展",
-        alt: "《同屋日常》视觉系统、主视觉与传播物料总览",
-      },
-      {
-        label: "节目视觉概念总览",
-        alt: "《同屋日常》节目视觉概念与场景氛围总览",
-      },
-      {
-        label: "全案视觉应用概览",
-        alt: "《同屋日常》策划信息与视觉应用综合展示",
-      },
-      {
-        label: "生活场景：共同生活的空间",
-        alt: "《同屋日常》暖色客厅与无障碍生活空间场景",
-      },
-      {
-        label: "日常切片：相处与分工",
-        alt: "《同屋日常》一起做饭、分工与相处的生活切片",
-      },
-      {
-        label: "一页看懂《同屋日常》",
-        alt: "《同屋日常》6个人、21天、1间屋与4条规则节目概览",
-      },
-      {
-        label: "核心表达：先问一句，再一起过",
-        alt: "《同屋日常》核心表达“先问一句，再一起过”",
-      },
-      {
-        label: "四条规则，让生活可以被协商",
-        alt: "《同屋日常》全员公约、先问一句、暂停卡与夜谈轮值四条规则",
-      },
-      {
-        label: "21 天关系曲线",
-        alt: "《同屋日常》从客气到把话说开的21天关系曲线",
-      },
-      {
-        label: "节目模式",
-        alt: "《同屋日常》6乘21乘1加4的节目模式",
-      },
-      {
-        label: "封底 · 不同的身体，同一个家",
-        alt: "《同屋日常》封底：不同的身体，同一个家",
-      },
-    ];
     const zoomSteps = [1, 1.25, 1.5, 1.75, 2, 2.5];
-    const padNumber = (value) => String(value).padStart(2, "0");
-    const slideImagePath = (index) =>
-      `${assetBase}/preview/slide-${padNumber(index + 1)}-1920.webp`;
+    const slideImagePath = (index, cacheBust) => {
+      const src = `${portfolioAssetBase}/preview/slide-${padNumber(
+        index + 1,
+      )}-1920.webp`;
+      return cacheBust ? `${src}?retry=${cacheBust}` : src;
+    };
+    totalCount.textContent = `/ ${padNumber(proposalSlides.length)}`;
+    countLabel.textContent = `${proposalSlides.length} Pages · 16:9`;
+    $$("[data-proposal-card-label]").forEach((node) => {
+      node.textContent = `${proposalSlides.length} PAGES · VISUAL PROPOSAL`;
+    });
 
     let currentIndex = 0;
     let zoomIndex = 0;
@@ -823,6 +947,7 @@
     let loadRequest = 0;
     let didSwipe = false;
     let pointerStart = null;
+    const slidePreloads = new Map();
 
     const thumbButtons = proposalSlides.map((slide, index) => {
       const button = document.createElement("button");
@@ -834,12 +959,15 @@
         "aria-label",
         `查看第 ${padNumber(index + 1)} 页：${slide.label}`,
       );
-      thumbImage.src = `${assetBase}/thumbs/slide-${padNumber(index + 1)}.webp`;
+      thumbImage.src = `${portfolioAssetBase}/thumbs/slide-${padNumber(
+        index + 1,
+      )}.webp`;
       thumbImage.alt = "";
       thumbImage.width = 240;
       thumbImage.height = 135;
       thumbImage.loading = "lazy";
       thumbImage.decoding = "async";
+      thumbImage.draggable = false;
       number.textContent = padNumber(index + 1);
       button.append(thumbImage, number);
       button.addEventListener("click", () => showSlide(index));
@@ -848,9 +976,19 @@
     });
 
     const preloadSlide = (index) => {
-      if (index < 0 || index >= proposalSlides.length) return;
+      if (index < 0 || index >= proposalSlides.length) return null;
+      if (slidePreloads.has(index)) return slidePreloads.get(index);
       const preload = new Image();
+      preload.decoding = "async";
       preload.src = slideImagePath(index);
+      slidePreloads.set(index, preload);
+      return preload;
+    };
+
+    const preloadNeighbors = (index) => {
+      [-1, 1, -2, 2].forEach((offset) => {
+        preloadSlide(index + offset);
+      });
     };
 
     const updateThumbState = () => {
@@ -908,7 +1046,7 @@
       });
     };
 
-    const showSlide = (index) => {
+    const showSlide = (index, { retry = false } = {}) => {
       const nextIndex = Math.max(
         0,
         Math.min(proposalSlides.length - 1, index),
@@ -928,7 +1066,8 @@
       stage.dataset.loading = "true";
       stage.dataset.error = "false";
       stage.setAttribute("aria-busy", "true");
-      status.textContent = `正在加载第 ${padNumber(currentIndex + 1)} 页…`;
+      statusText.textContent = `正在加载第 ${padNumber(currentIndex + 1)} 页…`;
+      retryButton.hidden = true;
       image.classList.add("is-loading");
       image.alt = slide.alt;
 
@@ -936,24 +1075,42 @@
         if (request !== loadRequest) return;
         image.classList.remove("is-loading");
         stage.dataset.loading = "false";
+        stage.dataset.error = "false";
         stage.removeAttribute("aria-busy");
+        statusText.textContent = `第 ${padNumber(currentIndex + 1)} 页已加载`;
+        retryButton.hidden = true;
       };
 
-      image.onload = finishLoading;
-      image.onerror = () => {
+      const showError = () => {
         if (request !== loadRequest) return;
+        slidePreloads.delete(currentIndex);
         image.classList.remove("is-loading");
         stage.dataset.loading = "false";
         stage.dataset.error = "true";
         stage.removeAttribute("aria-busy");
-        status.textContent =
-          "本页加载失败，请刷新重试，或打开 PDF 原稿查看。";
+        statusText.textContent =
+          "这一页暂时没有加载成功，请点击重试，或打开 PDF 原稿查看。";
+        retryButton.hidden = false;
       };
-      image.src = slideImagePath(currentIndex);
-      if (image.complete && image.naturalWidth > 0) finishLoading();
 
-      preloadSlide(currentIndex - 1);
-      preloadSlide(currentIndex + 1);
+      image.onload = finishLoading;
+      image.onerror = showError;
+
+      if (retry) slidePreloads.delete(currentIndex);
+      const cached = slidePreloads.get(currentIndex);
+      const slideSrc = slideImagePath(
+        currentIndex,
+        retry ? Date.now() : undefined,
+      );
+      if (cached?.complete && cached.naturalWidth > 0) {
+        image.src = cached.src;
+        finishLoading();
+      } else {
+        image.src = slideSrc;
+        if (image.complete && image.naturalWidth > 0) finishLoading();
+      }
+
+      preloadNeighbors(currentIndex);
     };
 
     const openViewer = (trigger) => {
@@ -977,6 +1134,10 @@
     modal.addEventListener("click", (event) => {
       if (event.target === modal) closeViewer();
     });
+    modal.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closeViewer();
+    });
     modal.addEventListener("close", () => {
       loadRequest += 1;
       document.body.classList.remove("is-proposal-open");
@@ -984,6 +1145,7 @@
       stage.dataset.loading = "false";
       stage.dataset.error = "false";
       stage.removeAttribute("aria-busy");
+      retryButton.hidden = true;
       lastTrigger?.focus({ preventScroll: true });
       lastTrigger = null;
     });
@@ -995,6 +1157,10 @@
     zoomOutButton.addEventListener("click", () => setZoom(zoomIndex - 1));
     zoomInButton.addEventListener("click", () => setZoom(zoomIndex + 1));
     zoomResetButton.addEventListener("click", () => setZoom(0));
+    retryButton.addEventListener("click", (event) => {
+      event.stopPropagation();
+      showSlide(currentIndex, { retry: true });
+    });
 
     stage.addEventListener("click", (event) => {
       if (didSwipe) {
@@ -1434,20 +1600,28 @@
       },
     });
 
-    gsap.from(".work-video-set:first-of-type .work-video-card", {
-      y: 34,
-      z: -42,
-      rotation: (index) => [-3, 3, -2, 1][index % 4],
-      autoAlpha: 0,
-      duration: 0.72,
-      stagger: 0.09,
-      ease: "power2.out",
-      scrollTrigger: {
-        trigger: ".contact-sheet",
-        start: "top 82%",
-        once: true,
-      },
-    });
+    const initialWorkReveal = gsap.utils.toArray(
+      ".work-video-set:not([hidden]) .work-video-card, .work-video-set:not([hidden]) .roommates-trailer, .work-video-set:not([hidden]) .project-entry-card",
+    );
+    if (initialWorkReveal.length) {
+      gsap.from(initialWorkReveal, {
+        y: 34,
+        z: -42,
+        rotation: (index, element) =>
+          element.matches(".work-video-card")
+            ? [-3, 3, -2, 1][index % 4]
+            : 0,
+        autoAlpha: 0,
+        duration: 0.72,
+        stagger: 0.09,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: ".contact-sheet",
+          start: "top 82%",
+          once: true,
+        },
+      });
+    }
 
     gsap.from(".work-row", {
       x: 30,
@@ -1519,12 +1693,7 @@
   }
 
   function init() {
-    updateClock();
-    window.setInterval(updateClock, 1_000);
-    updateCountdown();
-    window.setInterval(updateCountdown, 1_000);
     initNavigation();
-    initPlaceholders();
     initContactActions();
     initVideoPlayer();
     initWorkPreview();
