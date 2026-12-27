@@ -268,7 +268,9 @@
   }
 
   function initVideoPlayer() {
-    const cards = $$(".work-video-card[data-video]");
+    const cards = $$(".work-video-card[data-video]").filter(
+      (card) => !card.dataset.bilibiliBvid,
+    );
     const modal = $(".video-modal");
     const modalVideo = modal ? $("video", modal) : null;
     const modalSource = modalVideo ? $("source", modalVideo) : null;
@@ -821,29 +823,28 @@
     applyFilter(activeFilter);
   }
 
-  function initBilibiliTrailer() {
-    const BILIBILI_PLAYER_URL =
-      "https://player.bilibili.com/player.html?bvid=BV12J2jz4EDC&autoplay=1&high_quality=1";
-    const trailer = $("[data-roommates-trailer]");
+  function initBilibiliPlayers() {
+    const PLAYER_BASE = "https://player.bilibili.com/player.html";
+    const VIDEO_BASE = "https://www.bilibili.com/video/";
     const modal = $("[data-bilibili-modal]");
-    if (!trailer || !modal) return;
+    const hosts = $$("[data-bilibili-bvid]");
+    if (!modal || !hosts.length) return;
 
-    const playOverlay = $("[data-trailer-play]", trailer);
-    const fullscreenButton = $("[data-trailer-fullscreen]", trailer);
+    const trailer = $("[data-roommates-trailer]");
     const player = $("[data-bilibili-player]", modal);
     const closeButton = $("[data-bilibili-close]", modal);
     const openInBilibili = $(".bilibili-open-link", modal);
+    const modalTitle = $("#bilibili-modal-title", modal);
     if (
-      !playOverlay ||
-      !fullscreenButton ||
       !player ||
       !closeButton ||
-      !openInBilibili
+      !openInBilibili ||
+      !modalTitle
     ) {
-      throw new Error("Bilibili trailer markup is incomplete.");
+      throw new Error("Bilibili player markup is incomplete.");
     }
 
-    const trailerVideo = $("[data-trailer-video]", trailer);
+    const trailerVideo = trailer ? $("[data-trailer-video]", trailer) : null;
     if (trailerVideo) trailerVideo.controls = false;
 
     const backgroundRegions = [
@@ -853,6 +854,7 @@
     ].filter(Boolean);
     let frame = null;
     let lastTrigger = null;
+    let activeHost = null;
 
     const setBackgroundInert = (inert) => {
       backgroundRegions.forEach((region) => {
@@ -869,11 +871,13 @@
       player.replaceChildren();
     };
 
-    const createPlayer = () => {
+    const createPlayer = (bvid, title) => {
       destroyPlayer();
       frame = document.createElement("iframe");
-      frame.src = BILIBILI_PLAYER_URL;
-      frame.title = "《同屋日常》项目预告片 B站播放器";
+      frame.src = `${PLAYER_BASE}?bvid=${encodeURIComponent(
+        bvid,
+      )}&autoplay=1&high_quality=1`;
+      frame.title = `${title} · B站播放器`;
       frame.className = "bilibili-player__iframe";
       frame.setAttribute(
         "allow",
@@ -893,13 +897,21 @@
           getComputedStyle(element).visibility !== "hidden",
       );
 
-    const openPlayer = (trigger) => {
+    const openPlayer = (trigger, host) => {
+      const bvid = String(host.dataset.bilibiliBvid || "").trim();
+      if (!/^BV[0-9A-Za-z]+$/.test(bvid)) return;
+      const title = host.dataset.bilibiliTitle || `${bvid} · B站播放`;
+
+      activeHost = host;
       lastTrigger = trigger;
-      createPlayer();
+      modalTitle.textContent = title;
+      openInBilibili.href = `${VIDEO_BASE}${bvid}/`;
+      createPlayer(bvid, title);
       modal.classList.add("open");
       modal.setAttribute("aria-hidden", "false");
       document.body.classList.add("is-video-modal-open");
-      trailer.dataset.state = "playing";
+      if (host === trailer) host.dataset.state = "playing";
+      else host.dataset.bilibiliOpen = "true";
       setBackgroundInert(true);
       modal.focus({ preventScroll: true });
       window.requestAnimationFrame(() => {
@@ -915,16 +927,35 @@
       modal.classList.remove("open");
       modal.setAttribute("aria-hidden", "true");
       document.body.classList.remove("is-video-modal-open");
-      delete trailer.dataset.state;
+      if (activeHost === trailer) delete trailer.dataset.state;
+      else if (activeHost) delete activeHost.dataset.bilibiliOpen;
+      activeHost = null;
       setBackgroundInert(false);
       lastTrigger?.focus({ preventScroll: true });
       lastTrigger = null;
     };
 
-    playOverlay.addEventListener("click", () => openPlayer(playOverlay));
-    fullscreenButton.addEventListener("click", () =>
-      openPlayer(fullscreenButton),
-    );
+    hosts.forEach((host) => {
+      const triggers =
+        host === trailer
+          ? $$("[data-trailer-play], [data-trailer-fullscreen]", host)
+          : host.matches(".work-video-card")
+            ? [host]
+            : $$("[data-bilibili-trigger]", host);
+
+      triggers.forEach((trigger) => {
+        trigger.addEventListener("click", () => openPlayer(trigger, host));
+        if (trigger.matches("[role='button']")) {
+          trigger.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.code === "Space") {
+              event.preventDefault();
+              openPlayer(trigger, host);
+            }
+          });
+        }
+      });
+    });
+
     closeButton.addEventListener("click", closePlayer);
     openInBilibili.addEventListener("click", closePlayer);
     modal.addEventListener("click", (event) => {
@@ -1843,7 +1874,7 @@
       ["video", initVideoPlayer],
       ["workPreview", initWorkPreview],
       ["workFilters", initWorkFilters],
-      ["trailer", initBilibiliTrailer],
+      ["bilibili", initBilibiliPlayers],
       ["proposal", initProposalViewer],
       ["cursor", initCursor],
       ["tilt", initCardTilt],

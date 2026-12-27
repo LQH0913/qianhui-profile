@@ -104,6 +104,16 @@ if (
 ) {
   throw new Error("Missing safe Bilibili fallback link");
 }
+for (const bvid of [
+  "BV12J2jz4EDC",
+  "BV1re2EzREQY",
+  "BV1ke2EzREPe",
+  "BV1He2EzREzH",
+]) {
+  if (!html.includes(`data-bilibili-bvid="${bvid}"`)) {
+    throw new Error(`Missing Bilibili mapping for ${bvid}`);
+  }
+}
 
 for (const match of html.matchAll(
   /(?<path>\.\/assets\/[A-Za-z0-9_./-]+\.(?:mp4|png|jpe?g|webp|pdf|pptx))/gi,
