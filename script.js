@@ -821,121 +821,144 @@
     applyFilter(activeFilter);
   }
 
-  function initRoommatesTrailer() {
+  function initBilibiliTrailer() {
+    const BILIBILI_PLAYER_URL =
+      "https://player.bilibili.com/player.html?bvid=BV12J2jz4EDC&autoplay=1&high_quality=1";
     const trailer = $("[data-roommates-trailer]");
-    if (!trailer) return;
+    const modal = $("[data-bilibili-modal]");
+    if (!trailer || !modal) return;
 
-    const video = $("[data-trailer-video]", trailer);
     const playOverlay = $("[data-trailer-play]", trailer);
-    const label = $("[data-trailer-label]", trailer);
     const fullscreenButton = $("[data-trailer-fullscreen]", trailer);
-    if (!video || !playOverlay || !label || !fullscreenButton) return;
+    const player = $("[data-bilibili-player]", modal);
+    const closeButton = $("[data-bilibili-close]", modal);
+    const openInBilibili = $(".bilibili-open-link", modal);
+    if (
+      !playOverlay ||
+      !fullscreenButton ||
+      !player ||
+      !closeButton ||
+      !openInBilibili
+    ) {
+      throw new Error("Bilibili trailer markup is incomplete.");
+    }
 
-    video.controls = false;
-    let sourcesPrepared = false;
-    let errorNotified = false;
+    const trailerVideo = $("[data-trailer-video]", trailer);
+    if (trailerVideo) trailerVideo.controls = false;
 
-    const prepareSources = () => {
-      if (sourcesPrepared) return;
-      $$("source[data-src]", video).forEach((source) => {
-        source.src = source.dataset.src;
-        source.removeAttribute("data-src");
+    const backgroundRegions = [
+      $(".site-header"),
+      $("#main-content"),
+      $(".page-status"),
+    ].filter(Boolean);
+    let frame = null;
+    let lastTrigger = null;
+
+    const setBackgroundInert = (inert) => {
+      backgroundRegions.forEach((region) => {
+        region.inert = inert;
       });
-      sourcesPrepared = true;
-      video.load();
     };
 
-    const setOverlayReady = (labelText) => {
-      playOverlay.disabled = false;
-      playOverlay.tabIndex = 0;
-      playOverlay.classList.remove("is-loading", "is-hidden");
-      playOverlay.removeAttribute("aria-hidden");
-      label.textContent = labelText;
+    const destroyPlayer = () => {
+      if (!frame) return;
+      frame.src = "about:blank";
+      frame.removeAttribute("src");
+      frame.remove();
+      frame = null;
+      player.replaceChildren();
     };
 
-    const startPlayback = async () => {
-      if (playOverlay.disabled) return;
-      errorNotified = false;
-      const wasEnded = video.ended;
-      video.controls = true;
-      prepareSources();
-      if (wasEnded) video.currentTime = 0;
-
-      playOverlay.disabled = true;
-      playOverlay.classList.remove("is-hidden");
-      playOverlay.removeAttribute("aria-hidden");
-      playOverlay.classList.add("is-loading");
-      label.textContent = "正在加载预告片…";
-      trailer.dataset.state = "loading";
-
-      try {
-        await video.play();
-      } catch (error) {
-        sourcesPrepared = false;
-        trailer.dataset.state = "error";
-        if (!errorNotified) {
-          errorNotified = true;
-          showToast("预告片暂时无法播放，请稍后重试。");
-        }
-        setOverlayReady("点击重试播放项目预告片");
-      }
+    const createPlayer = () => {
+      destroyPlayer();
+      frame = document.createElement("iframe");
+      frame.src = BILIBILI_PLAYER_URL;
+      frame.title = "《同屋日常》项目预告片 B站播放器";
+      frame.className = "bilibili-player__iframe";
+      frame.setAttribute(
+        "allow",
+        "autoplay; fullscreen; picture-in-picture; web-share",
+      );
+      frame.setAttribute("allowfullscreen", "");
+      frame.setAttribute("webkitallowfullscreen", "true");
+      frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      player.append(frame);
     };
 
-    playOverlay.addEventListener("click", () => {
-      void startPlayback();
-    });
+    const getFocusableElements = () =>
+      $$("button:not([disabled]), a[href], iframe", modal).filter(
+        (element) =>
+          !element.hidden &&
+          element.getClientRects().length > 0 &&
+          getComputedStyle(element).visibility !== "hidden",
+      );
 
-    video.addEventListener("playing", () => {
+    const openPlayer = (trigger) => {
+      lastTrigger = trigger;
+      createPlayer();
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("is-video-modal-open");
       trailer.dataset.state = "playing";
-      playOverlay.disabled = true;
-      playOverlay.tabIndex = -1;
-      playOverlay.classList.remove("is-loading");
-      playOverlay.classList.add("is-hidden");
-      playOverlay.setAttribute("aria-hidden", "true");
-    });
-
-    video.addEventListener("pause", () => {
-      if (!video.ended && trailer.dataset.state === "playing") {
-        trailer.dataset.state = "paused";
-      }
-    });
-
-    video.addEventListener("ended", () => {
-      trailer.dataset.state = "ended";
-      setOverlayReady("重新播放项目预告片");
-    });
-
-    video.addEventListener("error", () => {
-      if (!sourcesPrepared || errorNotified) return;
-      errorNotified = true;
-      sourcesPrepared = false;
-      trailer.dataset.state = "error";
-      showToast("预告片资源加载失败，请检查网络后重试。");
-      setOverlayReady("点击重试播放项目预告片");
-    });
-
-    const requestFullscreen = () => {
-      if (typeof video.requestFullscreen === "function") {
-        video
-          .requestFullscreen()
-          .catch(() =>
-            showToast("无法进入全屏，请使用播放器内的全屏按钮。"),
-          );
-      } else if (typeof video.webkitRequestFullscreen === "function") {
-        video.webkitRequestFullscreen();
-      } else if (typeof video.webkitEnterFullscreen === "function") {
-        video.webkitEnterFullscreen();
-      } else {
-        showToast("当前浏览器请使用播放器内的全屏按钮。");
-      }
+      setBackgroundInert(true);
+      modal.focus({ preventScroll: true });
+      window.requestAnimationFrame(() => {
+        if (modal.classList.contains("open")) {
+          closeButton.focus({ preventScroll: true });
+        }
+      });
     };
 
-    fullscreenButton.addEventListener("click", () => {
-      video.controls = true;
-      prepareSources();
-      requestFullscreen();
-      if (video.paused) void startPlayback();
+    const closePlayer = () => {
+      if (!modal.classList.contains("open")) return;
+      destroyPlayer();
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("is-video-modal-open");
+      delete trailer.dataset.state;
+      setBackgroundInert(false);
+      lastTrigger?.focus({ preventScroll: true });
+      lastTrigger = null;
+    };
+
+    playOverlay.addEventListener("click", () => openPlayer(playOverlay));
+    fullscreenButton.addEventListener("click", () =>
+      openPlayer(fullscreenButton),
+    );
+    closeButton.addEventListener("click", closePlayer);
+    openInBilibili.addEventListener("click", closePlayer);
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closePlayer();
     });
+
+    document.addEventListener("keydown", (event) => {
+      if (!modal.classList.contains("open")) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closePlayer();
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusable = getFocusableElements();
+      if (!focusable.length) {
+        event.preventDefault();
+        modal.focus({ preventScroll: true });
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (
+        (event.shiftKey && (active === first || !modal.contains(active))) ||
+        (!event.shiftKey && (active === last || !modal.contains(active)))
+      ) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    });
+
+    window.addEventListener("pagehide", destroyPlayer);
   }
 
   function initProposalViewer() {
@@ -996,6 +1019,9 @@
       );
       return cacheBust ? `${src}?retry=${cacheBust}` : src;
     };
+    const firstSlidePreviewUrl = resolveProposalAsset(
+      "preview/slide-01-1280.webp",
+    );
     updateProposalCountLabels();
 
     let currentIndex = 0;
@@ -1103,7 +1129,10 @@
       });
     };
 
-    const showSlide = (index, { retry = false } = {}) => {
+    const showSlide = (
+      index,
+      { retry = false, preview = false } = {},
+    ) => {
       const nextIndex = Math.max(
         0,
         Math.min(proposalSlides.length - 1, index),
@@ -1119,6 +1148,45 @@
       nextButton.disabled = currentIndex === proposalSlides.length - 1;
       updateThumbState();
       setZoom(0);
+      image.alt = slide.alt;
+
+      if (preview && currentIndex === 0 && !retry) {
+        image.onload = null;
+        image.onerror = null;
+        image.classList.remove("is-loading");
+        stage.dataset.loading = "false";
+        stage.dataset.error = "false";
+        stage.removeAttribute("aria-busy");
+        statusText.textContent = "第 01 页已加载";
+        retryButton.hidden = true;
+        image.src = firstSlidePreviewUrl;
+
+        let fullImage = slidePreloads.get(0);
+        if (fullImage?.complete && fullImage.naturalWidth === 0) {
+          slidePreloads.delete(0);
+          fullImage = null;
+        }
+        fullImage = preloadSlide(0);
+        const swapToFullResolution = () => {
+          if (
+            request !== loadRequest ||
+            !modal.open ||
+            currentIndex !== 0
+          ) {
+            return;
+          }
+          if (fullImage?.naturalWidth > 0) image.src = fullImage.src;
+        };
+        if (fullImage?.complete && fullImage.naturalWidth > 0) {
+          swapToFullResolution();
+        } else {
+          fullImage?.addEventListener("load", swapToFullResolution, {
+            once: true,
+          });
+        }
+        preloadNeighbors(0);
+        return;
+      }
 
       stage.dataset.loading = "true";
       stage.dataset.error = "false";
@@ -1126,7 +1194,6 @@
       statusText.textContent = `正在加载第 ${padNumber(currentIndex + 1)} 页…`;
       retryButton.hidden = true;
       image.classList.add("is-loading");
-      image.alt = slide.alt;
 
       const finishLoading = () => {
         if (request !== loadRequest) return;
@@ -1175,7 +1242,7 @@
       $("[data-trailer-video]")?.pause();
       document.body.classList.add("is-proposal-open");
       if (!modal.open) modal.showModal();
-      showSlide(0);
+      showSlide(0, { preview: true });
       requestAnimationFrame(() => stage.focus({ preventScroll: true }));
     };
 
@@ -1286,6 +1353,12 @@
 
     updateThumbState();
     setZoom(0);
+    const warmFirstSlide = () => preloadSlide(0);
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(warmFirstSlide, { timeout: 1200 });
+    } else {
+      window.setTimeout(warmFirstSlide, 500);
+    }
   }
 
   function initCursor() {
@@ -1770,7 +1843,7 @@
       ["video", initVideoPlayer],
       ["workPreview", initWorkPreview],
       ["workFilters", initWorkFilters],
-      ["trailer", initRoommatesTrailer],
+      ["trailer", initBilibiliTrailer],
       ["proposal", initProposalViewer],
       ["cursor", initCursor],
       ["tilt", initCardTilt],

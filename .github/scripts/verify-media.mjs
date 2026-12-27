@@ -58,6 +58,53 @@ for (const [label, pattern] of placeholderChecks) {
   }
 }
 
+const proposalImageTag = html.match(
+  /<img\b[^>]*\bdata-proposal-image\b[^>]*>/s,
+)?.[0];
+if (
+  !proposalImageTag?.includes(
+    'src="./assets/portfolio/roommates-daily/preview/slide-01-1280.webp"',
+  )
+) {
+  throw new Error("Proposal dialog is missing its immediate page-1 cover");
+}
+if (
+  /data-proposal-status-text[^>]*>\s*正在加载第\s*01\s*页/.test(html)
+) {
+  throw new Error("Proposal dialog still starts with a loading placeholder");
+}
+
+const cspContent = html.match(
+  /http-equiv="Content-Security-Policy"[\s\S]*?content="([^"]+)"/,
+)?.[1];
+if (!cspContent?.includes("frame-src https://player.bilibili.com")) {
+  throw new Error("CSP must allow only the Bilibili player frame origin");
+}
+if (/<iframe\b[^>]*\bsrc=/i.test(html)) {
+  throw new Error("index.html must not embed an eager iframe on first paint");
+}
+
+const blankTargetAnchors = [
+  ...html.matchAll(/<a\b[^>]*target="_blank"[^>]*>/gs),
+].map((match) => match[0]);
+if (
+  blankTargetAnchors.some(
+    (tag) => !/\bnoopener\b/.test(tag) || !/\bnoreferrer\b/.test(tag),
+  )
+) {
+  throw new Error("A target=_blank link is missing noopener noreferrer");
+}
+if (
+  !blankTargetAnchors.some(
+    (tag) =>
+      tag.includes("https://www.bilibili.com/video/BV12J2jz4EDC/") &&
+      /\bnoopener\b/.test(tag) &&
+      /\bnoreferrer\b/.test(tag),
+  )
+) {
+  throw new Error("Missing safe Bilibili fallback link");
+}
+
 for (const match of html.matchAll(
   /(?<path>\.\/assets\/[A-Za-z0-9_./-]+\.(?:mp4|png|jpe?g|webp|pdf|pptx))/gi,
 )) {

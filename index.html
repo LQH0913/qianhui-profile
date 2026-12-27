@@ -35,7 +35,7 @@
     <meta name="theme-color" content="#f6f1e8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-J5b7xzg6zPc6aQOJ5WXxw2D2Dr9zPwcZNNd+nQ34XiM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; frame-src 'none'; form-action 'none'; upgrade-insecure-requests"
+      content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-J5b7xzg6zPc6aQOJ5WXxw2D2Dr9zPwcZNNd+nQ34XiM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; frame-src https://player.bilibili.com; form-action 'none'; upgrade-insecure-requests"
     />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>廖倩慧 · QIAN HUI Profile</title>
@@ -46,7 +46,7 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Noto+Sans+SC:wght@400;500;700;900&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=20261227-modular-init" />
+    <link rel="stylesheet" href="./styles.css?v=20261227-bilibili-trailer" />
     <link rel="stylesheet" href="./carousel/FlexCarousel.css" />
     <script type="importmap">
       {
@@ -60,7 +60,7 @@
     <script src="./vendor/gsap.min.js" defer></script>
     <script src="./vendor/ScrollTrigger.min.js" defer></script>
     <script src="./vendor/SplitText.min.js" defer></script>
-    <script src="./script.js?v=20261227-modular-init" defer></script>
+    <script src="./script.js?v=20261227-bilibili-trailer" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -497,32 +497,22 @@
                         <video
                           class="roommates-trailer__video"
                           data-trailer-video
-                          controls
                           preload="none"
                           playsinline
                           poster="./assets/videos/roommates-daily/roommates-daily-trailer-poster.webp"
                           width="1920"
                           height="1080"
-                          aria-label="《同屋日常》项目预告片"
-                          aria-describedby="roommates-trailer-description"
-                        >
-                          <source
-                            media="(max-width: 640px)"
-                            data-src="./assets/videos/roommates-daily/roommates-daily-trailer-720p.mp4"
-                            type="video/mp4"
-                          />
-                          <source
-                            data-src="./assets/videos/roommates-daily/roommates-daily-trailer-1080p.mp4"
-                            type="video/mp4"
-                          />
-                          当前浏览器不支持 HTML5 视频播放，请升级浏览器后重试。
-                        </video>
+                          aria-hidden="true"
+                          tabindex="-1"
+                        ></video>
                         <button
                           class="roommates-trailer__overlay"
                           type="button"
                           data-trailer-play
                           data-cursor="PLAY"
-                          aria-label="播放《同屋日常》项目预告片"
+                          aria-haspopup="dialog"
+                          aria-controls="bilibili-trailer-modal"
+                          aria-label="在 B站播放《同屋日常》项目预告片"
                         >
                           <span
                             class="roommates-trailer__play-icon"
@@ -548,7 +538,9 @@
                           type="button"
                           data-trailer-fullscreen
                           data-cursor="VIEW"
-                          aria-label="全屏观看《同屋日常》项目预告片"
+                          aria-haspopup="dialog"
+                          aria-controls="bilibili-trailer-modal"
+                          aria-label="打开《同屋日常》B站预告片播放器"
                         >
                           全屏观看
                           <span aria-hidden="true">↗</span>
@@ -1350,6 +1342,47 @@
       </div>
     </div>
 
+    <div
+      class="video-modal bilibili-modal"
+      id="bilibili-trailer-modal"
+      data-bilibili-modal
+      role="dialog"
+      aria-modal="true"
+      aria-hidden="true"
+      aria-labelledby="bilibili-modal-title"
+      aria-describedby="bilibili-modal-help"
+      tabindex="-1"
+    >
+      <div class="modal-inner bilibili-modal__inner">
+        <div class="video-modal__heading">
+          <h2 id="bilibili-modal-title">《同屋日常》· B站播放</h2>
+          <p id="bilibili-modal-help">
+            <kbd>Esc</kbd> 关闭并停止播放
+          </p>
+        </div>
+        <button
+          class="close-btn"
+          type="button"
+          data-bilibili-close
+          aria-label="关闭《同屋日常》B站预告片播放器"
+        >
+          ×
+        </button>
+        <div class="bilibili-player" data-bilibili-player></div>
+        <div class="bilibili-modal__actions">
+          <a
+            class="bilibili-open-link"
+            href="https://www.bilibili.com/video/BV12J2jz4EDC/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            在 B站打开
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
     <dialog
       class="proposal-modal"
       id="proposal-modal"
@@ -1410,6 +1443,7 @@
               <img
                 class="proposal-stage__image"
                 data-proposal-image
+                src="./assets/portfolio/roommates-daily/preview/slide-01-1280.webp"
                 width="1920"
                 height="1080"
                 alt="《同屋日常》项目视觉提案封面"
@@ -1424,7 +1458,7 @@
               role="status"
               aria-live="polite"
             >
-              <span data-proposal-status-text>正在加载第 01 页…</span>
+              <span data-proposal-status-text>第 01 页已加载</span>
               <button
                 class="proposal-stage__retry"
                 type="button"

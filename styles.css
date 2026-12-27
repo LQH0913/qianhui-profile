@@ -2698,6 +2698,69 @@ body.is-proposal-open {
   object-fit: contain;
 }
 
+.bilibili-modal .modal-inner {
+  width: min(100%, 1100px);
+}
+
+.bilibili-player {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: 7px;
+  background: #080706;
+}
+
+.bilibili-player iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #080706;
+}
+
+.bilibili-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 13px;
+}
+
+.bilibili-open-link {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 15px;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-pill);
+  color: #241f1a;
+  background: var(--gold);
+  box-shadow: 0 8px 22px rgba(196, 160, 88, 0.18);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 200ms var(--ease-spring);
+}
+
+.bilibili-open-link:hover,
+.bilibili-open-link:focus-visible {
+  border-color: #d1b069;
+  color: #241f1a;
+  background: #d1b069;
+  transform: translateY(-1px);
+}
+
+.bilibili-open-link:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 3px;
+}
+
 .proposal-modal {
   width: min(1480px, calc(100vw - 32px));
   height: min(920px, calc(100dvh - 32px));
