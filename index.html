@@ -35,7 +35,7 @@
     <meta name="theme-color" content="#f6f1e8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-J5b7xzg6zPc6aQOJ5WXxw2D2Dr9zPwcZNNd+nQ34XiM=' 'sha256-0pJS6+P+Di8A/RIngdpM0TV6/F0bXWvSUSGZKqV6D9Q='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; frame-src 'none'; form-action 'none'; upgrade-insecure-requests"
+      content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'sha256-J5b7xzg6zPc6aQOJ5WXxw2D2Dr9zPwcZNNd+nQ34XiM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; frame-src 'none'; form-action 'none'; upgrade-insecure-requests"
     />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>廖倩慧 · QIAN HUI Profile</title>
@@ -46,7 +46,7 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Noto+Sans+SC:wght@400;500;700;900&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=20261227-profile-polish" />
+    <link rel="stylesheet" href="./styles.css?v=20261227-modular-init" />
     <link rel="stylesheet" href="./carousel/FlexCarousel.css" />
     <script type="importmap">
       {
@@ -60,7 +60,7 @@
     <script src="./vendor/gsap.min.js" defer></script>
     <script src="./vendor/ScrollTrigger.min.js" defer></script>
     <script src="./vendor/SplitText.min.js" defer></script>
-    <script src="./script.js?v=20261227-profile-polish" defer></script>
+    <script src="./script.js?v=20261227-modular-init" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -119,32 +119,14 @@
       <span aria-hidden="true">·</span>
       <span>
         Local time
-        <strong data-local-time aria-label="成都当地时间">--:--:--</strong>
+        <strong data-local-time aria-label="成都当地时间">UTC+8</strong>
       </span>
       <span aria-hidden="true">·</span>
       <button type="button" class="page-status__scroll" data-scroll-next>
         scroll ↓
       </button>
     </aside>
-    <script>
-      (() => {
-        const formatter = new Intl.DateTimeFormat("en-GB", {
-          timeZone: "Asia/Shanghai",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hourCycle: "h23",
-        });
-        const paintTime = () => {
-          const time = formatter.format(new Date());
-          document.querySelectorAll("[data-local-time]").forEach((node) => {
-            node.textContent = time;
-          });
-        };
-        paintTime();
-        window.setInterval(paintTime, 1000);
-      })();
-    </script>
+    <script src="./clock.js?v=20261227-modular-init"></script>
 
     <main id="main-content">
       <section class="hero" id="hero" aria-labelledby="hero-title">
@@ -214,16 +196,16 @@
               <p class="countdown-card__date">FILM / STAGE / LIVE</p>
               <div class="countdown-grid" aria-label="作品集数据概览">
                 <span class="countdown-unit">
-                  <strong data-hero-metric="categories">--</strong><small>大类</small>
+                  <strong data-hero-metric="categories">05</strong><small>大类</small>
                 </span>
                 <span class="countdown-unit">
-                  <strong data-hero-metric="clips">--</strong><small>影像</small>
+                  <strong data-hero-metric="clips">15</strong><small>影像</small>
                 </span>
                 <span class="countdown-unit">
-                  <strong data-hero-metric="pages">--</strong><small>提案页</small>
+                  <strong data-hero-metric="pages">12</strong><small>提案页</small>
                 </span>
                 <span class="countdown-unit">
-                  <strong data-hero-metric="trailers">--</strong><small>预告片</small>
+                  <strong data-hero-metric="trailers">01</strong><small>预告片</small>
                 </span>
               </div>
               <span class="countdown-card__marker" aria-hidden="true"></span>
@@ -241,13 +223,13 @@
 
             <aside class="sticky-note" data-parallax-card>
               <span class="paper-tape paper-tape--note" aria-hidden="true"></span>
-              <span class="sticky-note__index" data-work-index-counter>-- / --</span>
+              <span class="sticky-note__index" data-work-index-counter>01 / 05</span>
               <p>在镜头前与舞台之间来回，把想法编排成画面。</p>
             </aside>
 
             <img
               class="scene-illustration scene-illustration--cat"
-              src="./assets/illustrations/cat-standing.webp?v=20261227-profile-polish"
+              src="./assets/illustrations/cat-standing.webp?v=20261227-modular-init"
               width="264"
               height="254"
               alt=""
@@ -324,7 +306,7 @@
             >
               <img
                 class="scene-illustration scene-illustration--branch"
-                src="./assets/illustrations/branch-leaves.webp?v=20261227-profile-polish"
+                src="./assets/illustrations/branch-leaves.webp?v=20261227-modular-init"
                 width="264"
                 height="254"
                 alt=""
@@ -358,7 +340,7 @@
               </p>
               <img
                 class="scene-illustration scene-illustration--plant"
-                src="./assets/illustrations/plant-stand.webp?v=20261227-profile-polish"
+                src="./assets/illustrations/plant-stand.webp?v=20261227-modular-init"
                 width="264"
                 height="254"
                 alt=""
@@ -392,7 +374,7 @@
               aria-pressed="true"
             >
               全部
-              <span data-filter-count="all">--</span>
+              <span data-filter-count="all">05</span>
             </button>
             <button
               class="work-filter"
@@ -401,7 +383,7 @@
               aria-pressed="false"
             >
               策划提案
-              <span data-filter-count="proposal">--</span>
+              <span data-filter-count="proposal">01</span>
             </button>
             <button
               class="work-filter"
@@ -410,7 +392,7 @@
               aria-pressed="false"
             >
               影像
-              <span data-filter-count="screen">--</span>
+              <span data-filter-count="screen">02</span>
             </button>
             <button
               class="work-filter"
@@ -419,7 +401,7 @@
               aria-pressed="false"
             >
               舞台与舞蹈
-              <span data-filter-count="stage">--</span>
+              <span data-filter-count="stage">02</span>
             </button>
           </div>
 
@@ -456,7 +438,7 @@
             >
               <img
                 class="scene-illustration scene-illustration--radio"
-                src="./assets/illustrations/radio-music.webp?v=20261227-profile-polish"
+                src="./assets/illustrations/radio-music.webp?v=20261227-modular-init"
                 width="264"
                 height="254"
                 alt=""
@@ -467,7 +449,7 @@
                 <div class="film-strip__holes" aria-hidden="true"></div>
                 <div class="contact-sheet__heading">
                   <span>SELECTED REEL</span>
-                  <span data-work-count>--</span>
+                  <span data-work-count>12 页视觉提案</span>
                 </div>
 
                 <div class="work-video-deck">
@@ -1136,7 +1118,7 @@
                       《同屋日常》原创慢生活观察类综艺策划
                       <small>Slow-Life Observation Format</small>
                     </span>
-                    <span class="work-row__meta" data-work-meta>—</span>
+                    <span class="work-row__meta" data-work-meta>Plan · 2026 · 12 pages</span>
                     <span class="work-row__arrow" aria-hidden="true">↗</span>
                   </button>
                 </li>
@@ -1147,7 +1129,7 @@
                       自制 AI 短剧
                       <small>AI Short Drama</small>
                     </span>
-                    <span class="work-row__meta" data-work-meta>—</span>
+                    <span class="work-row__meta" data-work-meta>AI Film · 2026 · 1 clip</span>
                     <span class="work-row__arrow" aria-hidden="true">↗</span>
                   </button>
                 </li>
@@ -1163,7 +1145,7 @@
                       自剪 Vlog
                       <small>Self-edited Vlogs</small>
                     </span>
-                    <span class="work-row__meta" data-work-meta>—</span>
+                    <span class="work-row__meta" data-work-meta>Video · 2026 · 3 clips</span>
                     <span class="work-row__arrow" aria-hidden="true">↗</span>
                   </button>
                 </li>
@@ -1174,7 +1156,7 @@
                       舞台表演
                       <small>Stage Performance</small>
                     </span>
-                    <span class="work-row__meta" data-work-meta>—</span>
+                    <span class="work-row__meta" data-work-meta>Stage · 2025 · 4 clips</span>
                     <span class="work-row__arrow" aria-hidden="true">↗</span>
                   </button>
                 </li>
@@ -1185,7 +1167,7 @@
                       舞蹈教学与队形设计
                       <small>Dance Teaching</small>
                     </span>
-                    <span class="work-row__meta" data-work-meta>—</span>
+                    <span class="work-row__meta" data-work-meta>Dance · 2025 · 7 clips</span>
                     <span class="work-row__arrow" aria-hidden="true">↗</span>
                   </button>
                 </li>
@@ -1199,7 +1181,7 @@
         <span class="ghost-number ghost-number--skills" aria-hidden="true">03</span>
         <img
           class="section-illustration section-illustration--candle"
-          src="./assets/illustrations/candle-blue-stars.webp?v=20261227-profile-polish"
+          src="./assets/illustrations/candle-blue-stars.webp?v=20261227-modular-init"
           width="264"
           height="254"
           alt=""
@@ -1208,7 +1190,7 @@
         />
         <img
           class="section-illustration section-illustration--vase"
-          src="./assets/illustrations/vase-pink-berries.webp?v=20261227-profile-polish"
+          src="./assets/illustrations/vase-pink-berries.webp?v=20261227-modular-init"
           width="264"
           height="254"
           alt=""
@@ -1281,7 +1263,7 @@
           >
             <img
               class="scene-illustration scene-illustration--mug"
-              src="./assets/illustrations/mug-blue-trees.webp?v=20261227-profile-polish"
+              src="./assets/illustrations/mug-blue-trees.webp?v=20261227-modular-init"
               width="264"
               height="254"
               alt=""
@@ -1290,7 +1272,7 @@
             />
             <img
               class="scene-illustration scene-illustration--contact-plant"
-              src="./assets/illustrations/plant-blue-pot.webp?v=20261227-profile-polish"
+              src="./assets/illustrations/plant-blue-pot.webp?v=20261227-modular-init"
               width="264"
               height="254"
               alt=""
@@ -1472,7 +1454,7 @@
             </button>
             <p class="proposal-page-count" aria-live="polite">
               <strong data-proposal-current>01</strong>
-              <span data-proposal-total>/ --</span>
+              <span data-proposal-total>/ 12</span>
             </p>
             <button type="button" data-proposal-next aria-label="查看下一页">
               下一页
@@ -1510,6 +1492,6 @@
     <div class="toast" role="status" aria-live="polite" aria-atomic="true">
       <span data-toast-text></span>
     </div>
-    <script type="module" src="./carousel/FlexCarousel.js?v=20261227-profile-polish"></script>
+    <script type="module" src="./carousel/FlexCarousel.js?v=20261227-modular-init"></script>
   </body>
 </html>

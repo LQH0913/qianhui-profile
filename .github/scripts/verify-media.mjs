@@ -3,12 +3,59 @@ import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "../..");
 const html = readFileSync(resolve(root, "index.html"), "utf8");
+const script = readFileSync(resolve(root, "script.js"), "utf8");
+const clock = readFileSync(resolve(root, "clock.js"), "utf8");
 const carousel = readFileSync(resolve(root, "carousel/FlexCarousel.js"), "utf8");
 const references = new Set();
 
-const absoluteMediaPath = /(?:src|data-video)="\/assets\//;
-if (absoluteMediaPath.test(html)) {
-  throw new Error("index.html contains a root-relative /assets path");
+const runtimeSources = [
+  ["index.html", html],
+  ["script.js", script],
+  ["clock.js", clock],
+  ["carousel/FlexCarousel.js", carousel],
+];
+for (const [name, source] of runtimeSources) {
+  if (
+    /(?:src|href|data-video|data-src|poster)="\/(?!\/)/.test(source) ||
+    /["'`]\/assets\//.test(source) ||
+    /url\(\s*["']?\/(?!\/)/.test(source)
+  ) {
+    throw new Error(`${name} contains a subpath-breaking root-relative URL`);
+  }
+}
+
+if (!html.includes('<script src="./clock.js?v=')) {
+  throw new Error("index.html must load clock.js using a relative path");
+}
+if (!/^\s*\(\(\)\s*=>\s*\{/m.test(clock)) {
+  throw new Error("clock.js is missing its standalone initializer");
+}
+
+const placeholderChecks = [
+  [
+    "local time",
+    /<strong\b[^>]*data-local-time[^>]*>\s*(?:--:--:--|00:00:00)\s*<\/strong>/,
+  ],
+  [
+    "hero metric",
+    /<strong\b[^>]*data-hero-metric="[^"]+"[^>]*>\s*(?:--|—)\s*<\/strong>/,
+  ],
+  [
+    "work index",
+    /data-work-index-counter[^>]*>\s*(?:--\s*\/\s*--|\d+\s*\/\s*--)\s*</,
+  ],
+  [
+    "filter count",
+    /data-filter-count="[^"]+"[^>]*>\s*(?:--|—)\s*</,
+  ],
+  ["work count", /data-work-count[^>]*>\s*(?:--|—|0\s*个片段)\s*</],
+  ["work metadata", /data-work-meta[^>]*>\s*(?:--|—)\s*</],
+  ["proposal total", /data-proposal-total[^>]*>\s*\/\s*(?:--|—)\s*</],
+];
+for (const [label, pattern] of placeholderChecks) {
+  if (pattern.test(html)) {
+    throw new Error(`index.html contains an unresolved ${label} placeholder`);
+  }
 }
 
 for (const match of html.matchAll(
@@ -46,6 +93,19 @@ if (videoTags.some((tag) => !/\bposter="\.\/assets\/[^"]+"/.test(tag))) {
 const imageTags = [...html.matchAll(/<img\b[^>]*>/gs)].map((match) => match[0]);
 if (imageTags.some((tag) => !/\balt="[^"]*"/.test(tag))) {
   throw new Error("An image is missing an alt attribute");
+}
+
+for (let page = 1; page <= 12; page += 1) {
+  const number = String(page).padStart(2, "0");
+  for (const relativePath of [
+    `assets/portfolio/roommates-daily/preview/slide-${number}-1280.webp`,
+    `assets/portfolio/roommates-daily/preview/slide-${number}-1920.webp`,
+    `assets/portfolio/roommates-daily/thumbs/slide-${number}.webp`,
+  ]) {
+    if (!statSync(resolve(root, relativePath), { throwIfNoEntry: false })?.isFile()) {
+      throw new Error(`Missing proposal asset: ${relativePath}`);
+    }
+  }
 }
 
 let totalBytes = 0;

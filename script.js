@@ -428,7 +428,10 @@
     });
   }
 
-  const portfolioAssetBase = "./assets/portfolio/roommates-daily";
+  const portfolioAssetBase = new URL(
+    "./assets/portfolio/roommates-daily/",
+    document.baseURI,
+  );
   const padNumber = (value) => String(value).padStart(2, "0");
   const proposalSlides = [
     {
@@ -528,15 +531,121 @@
       rotation: -2.4,
     },
   ];
+  const portfolioState = {
+    selectedIndex: 0,
+    selectProject: null,
+  };
+
+  const projectCountLabel = (project) =>
+    project.countMode === "pages"
+      ? `${project.count} 页视觉提案`
+      : `${project.count} 个片段`;
+
+  const projectMeta = (project) =>
+    `${project.type} · ${project.year} · ${project.count} ${
+      project.countMode === "pages"
+        ? "pages"
+        : project.count === 1
+          ? "clip"
+          : "clips"
+    }`;
+
+  const hydrateWorkProjectCounts = () => {
+    const videoSets = $$(".work-video-set");
+    workProjects.forEach((project, index) => {
+      const videoSet = videoSets[index];
+      project.count =
+        project.countMode === "pages"
+          ? proposalSlides.length
+          : videoSet
+            ? $$(".work-video-card[data-video]", videoSet).length
+            : 0;
+    });
+    return videoSets;
+  };
+
+  const matchingProjectIndexes = (filter) =>
+    workProjects
+      .map((project, index) => ({ project, index }))
+      .filter(
+        ({ project }) => filter === "all" || project.category === filter,
+      )
+      .map(({ index }) => index);
+
+  const updateFilterCounts = () => {
+    const filterCounts = { all: workProjects.length };
+    workProjects.forEach((project) => {
+      filterCounts[project.category] =
+        (filterCounts[project.category] || 0) + 1;
+    });
+    $$("[data-filter-count]").forEach((node) => {
+      const value = filterCounts[node.dataset.filterCount] || 0;
+      node.textContent = padNumber(value);
+    });
+  };
+
+  const updateProposalCountLabels = () => {
+    const pageCount = proposalSlides.length;
+    $$("[data-proposal-total]").forEach((node) => {
+      node.textContent = `/ ${padNumber(pageCount)}`;
+    });
+    $$("[data-proposal-count-label]").forEach((node) => {
+      node.textContent = `${pageCount} Pages · 16:9`;
+    });
+    $$("[data-proposal-card-label]").forEach((node) => {
+      node.textContent = `${pageCount} PAGES · VISUAL PROPOSAL`;
+    });
+  };
+
+  let scrollRefreshFrame = 0;
+  const refreshScrollLayout = () => {
+    if (!ScrollTrigger || typeof ScrollTrigger.refresh !== "function") return;
+    window.cancelAnimationFrame(scrollRefreshFrame);
+    scrollRefreshFrame = window.requestAnimationFrame(() => {
+      scrollRefreshFrame = window.requestAnimationFrame(() => {
+        scrollRefreshFrame = 0;
+        try {
+          ScrollTrigger.refresh();
+        } catch (error) {
+          console.error("[portfolio:scroll] Unable to refresh layout.", error);
+        }
+      });
+    });
+  };
+
+  function initPortfolioStats() {
+    const videoSets = hydrateWorkProjectCounts();
+    const metrics = {
+      categories: workProjects.length,
+      clips: workProjects
+        .filter((project) => project.countMode === "clips")
+        .reduce((total, project) => total + project.count, 0),
+      pages: workProjects
+        .filter((project) => project.countMode === "pages")
+        .reduce((total, project) => total + project.count, 0),
+      trailers: $$("[data-trailer-video]").length,
+    };
+
+    $$("[data-hero-metric]").forEach((node) => {
+      const value = metrics[node.dataset.heroMetric];
+      if (Number.isFinite(value)) node.textContent = padNumber(value);
+    });
+    updateFilterCounts();
+    updateProposalCountLabels();
+    if (videoSets.length !== workProjects.length) {
+      console.warn(
+        `[portfolio:stats] Expected ${workProjects.length} work sets, found ${videoSets.length}.`,
+      );
+    }
+  }
 
   function initWorkPreview() {
+    const videoSets = hydrateWorkProjectCounts();
     const rows = $$(".work-row");
     const projectRows = rows.map((row) => ({
       row,
       item: row.closest("li"),
     }));
-    const videoSets = $$(".work-video-set");
-    const filterButtons = $$("[data-work-filter]");
     const sheet = $(".contact-sheet");
     const caption = $("[data-work-caption]");
     const clipCount = $("[data-work-count]");
@@ -549,72 +658,10 @@
       !sheet ||
       !caption
     ) {
-      return;
+      throw new Error(
+        "Work preview markup is incomplete or does not match project data.",
+      );
     }
-
-    workProjects.forEach((project, index) => {
-      project.count =
-        project.countMode === "pages"
-          ? proposalSlides.length
-          : $$(
-              ".work-video-card[data-video]",
-              videoSets[index],
-            ).length;
-    });
-
-    const projectCountLabel = (project) =>
-      project.countMode === "pages"
-        ? `${project.count} 页视觉提案`
-        : `${project.count} 个片段`;
-    const projectMeta = (project) =>
-      `${project.type} · ${project.year} · ${project.count} ${
-        project.countMode === "pages"
-          ? "pages"
-          : project.count === 1
-            ? "clip"
-            : "clips"
-      }`;
-
-    let layoutRefreshFrame = 0;
-    const refreshScrollLayout = () => {
-      if (!ScrollTrigger) return;
-      window.cancelAnimationFrame(layoutRefreshFrame);
-      layoutRefreshFrame = window.requestAnimationFrame(() => {
-        layoutRefreshFrame = window.requestAnimationFrame(() => {
-          layoutRefreshFrame = 0;
-          ScrollTrigger.refresh();
-        });
-      });
-    };
-
-    const updatePortfolioSummary = () => {
-      const clipTotal = workProjects
-        .filter((project) => project.countMode === "clips")
-        .reduce((total, project) => total + project.count, 0);
-      const pageTotal = workProjects
-        .filter((project) => project.countMode === "pages")
-        .reduce((total, project) => total + project.count, 0);
-      const metrics = {
-        categories: workProjects.length,
-        clips: clipTotal,
-        pages: pageTotal,
-        trailers: $$("[data-trailer-video]").length,
-      };
-      $$("[data-hero-metric]").forEach((node) => {
-        const value = metrics[node.dataset.heroMetric];
-        if (Number.isFinite(value)) node.textContent = padNumber(value);
-      });
-
-      const filterCounts = { all: workProjects.length };
-      workProjects.forEach((project) => {
-        filterCounts[project.category] =
-          (filterCounts[project.category] || 0) + 1;
-      });
-      $$("[data-filter-count]").forEach((node) => {
-        const value = filterCounts[node.dataset.filterCount] || 0;
-        node.textContent = padNumber(value);
-      });
-    };
 
     projectRows.forEach(({ row, item }, index) => {
       const project = workProjects[index];
@@ -629,7 +676,6 @@
       );
     });
 
-    let activeFilter = "all";
     let selectedIndex = Math.max(
       0,
       rows.findIndex((row) => row.classList.contains("is-selected")),
@@ -644,6 +690,7 @@
       }
 
       selectedIndex = index;
+      portfolioState.selectedIndex = index;
       rows.forEach((item, itemIndex) => {
         const selected = itemIndex === index;
         item.classList.toggle("is-selected", selected);
@@ -701,17 +748,25 @@
       refreshScrollLayout();
     };
 
-    const matchingIndexes = (filter) =>
-      workProjects
-        .map((project, index) => ({ project, index }))
-        .filter(
-          ({ project }) =>
-            filter === "all" || project.category === filter,
-        )
-        .map(({ index }) => index);
+    rows.forEach((row, index) => {
+      row.addEventListener("click", () => selectProject(index));
+    });
+
+    portfolioState.selectProject = selectProject;
+    selectProject(selectedIndex, { animate: false });
+  }
+
+  function initWorkFilters() {
+    const filterButtons = $$("[data-work-filter]");
+    const rows = $$(".work-row");
+    const items = rows.map((row) => row.closest("li"));
+    if (!filterButtons.length || !rows.length) return;
+
+    let activeFilter = "all";
+    updateFilterCounts();
 
     const applyFilter = (filter) => {
-      const available = matchingIndexes(filter);
+      const available = matchingProjectIndexes(filter);
       if (!available.length) return;
       activeFilter = filter;
       filterButtons.forEach((button) => {
@@ -720,17 +775,27 @@
         button.setAttribute("aria-pressed", String(active));
       });
 
-      projectRows.forEach(({ item }, index) => {
-        item.hidden = !available.includes(index);
+      items.forEach((item, index) => {
+        if (item) item.hidden = !available.includes(index);
       });
-      if (!available.includes(selectedIndex)) {
-        selectProject(available[0]);
+      if (!available.includes(portfolioState.selectedIndex)) {
+        if (typeof portfolioState.selectProject === "function") {
+          portfolioState.selectProject(available[0]);
+        } else {
+          portfolioState.selectedIndex = available[0];
+          rows.forEach((row, index) => {
+            const selected = index === available[0];
+            row.classList.toggle("is-selected", selected);
+            if (selected) row.setAttribute("aria-current", "true");
+            else row.removeAttribute("aria-current");
+          });
+        }
       }
 
       if (gsap && !reduceMotion) {
-        const visibleItems = available.map(
-          (index) => projectRows[index].item,
-        );
+        const visibleItems = available
+          .map((index) => items[index])
+          .filter(Boolean);
         gsap.fromTo(
           visibleItems,
           { autoAlpha: 0, y: 12 },
@@ -748,17 +813,11 @@
       refreshScrollLayout();
     };
 
-    rows.forEach((row, index) => {
-      row.addEventListener("click", () => selectProject(index));
-    });
     filterButtons.forEach((button) => {
       button.addEventListener("click", () => {
         applyFilter(button.dataset.workFilter || "all");
       });
     });
-
-    updatePortfolioSummary();
-    selectProject(selectedIndex, { animate: false });
     applyFilter(activeFilter);
   }
 
@@ -929,17 +988,15 @@
     }
 
     const zoomSteps = [1, 1.25, 1.5, 1.75, 2, 2.5];
+    const resolveProposalAsset = (relativePath) =>
+      new URL(relativePath, portfolioAssetBase).href;
     const slideImagePath = (index, cacheBust) => {
-      const src = `${portfolioAssetBase}/preview/slide-${padNumber(
-        index + 1,
-      )}-1920.webp`;
+      const src = resolveProposalAsset(
+        `preview/slide-${padNumber(index + 1)}-1920.webp`,
+      );
       return cacheBust ? `${src}?retry=${cacheBust}` : src;
     };
-    totalCount.textContent = `/ ${padNumber(proposalSlides.length)}`;
-    countLabel.textContent = `${proposalSlides.length} Pages · 16:9`;
-    $$("[data-proposal-card-label]").forEach((node) => {
-      node.textContent = `${proposalSlides.length} PAGES · VISUAL PROPOSAL`;
-    });
+    updateProposalCountLabels();
 
     let currentIndex = 0;
     let zoomIndex = 0;
@@ -959,9 +1016,9 @@
         "aria-label",
         `查看第 ${padNumber(index + 1)} 页：${slide.label}`,
       );
-      thumbImage.src = `${portfolioAssetBase}/thumbs/slide-${padNumber(
-        index + 1,
-      )}.webp`;
+      thumbImage.src = resolveProposalAsset(
+        `thumbs/slide-${padNumber(index + 1)}.webp`,
+      );
       thumbImage.alt = "";
       thumbImage.width = 240;
       thumbImage.height = 135;
@@ -1692,17 +1749,37 @@
     });
   }
 
+  const initStatus = {};
+
+  function runInitializer(name, initializer) {
+    try {
+      initializer();
+      initStatus[name] = "ok";
+    } catch (error) {
+      initStatus[name] = "error";
+      console.error(`[portfolio:${name}] Initialization failed.`, error);
+    }
+  }
+
   function init() {
-    initNavigation();
-    initContactActions();
-    initVideoPlayer();
-    initWorkPreview();
-    initRoommatesTrailer();
-    initProposalViewer();
-    initCursor();
-    initCardTilt();
-    initDepthScenes();
-    initAnimations();
+    window.portfolioInitStatus = initStatus;
+    [
+      ["navigation", initNavigation],
+      ["contact", initContactActions],
+      ["stats", initPortfolioStats],
+      ["video", initVideoPlayer],
+      ["workPreview", initWorkPreview],
+      ["workFilters", initWorkFilters],
+      ["trailer", initRoommatesTrailer],
+      ["proposal", initProposalViewer],
+      ["cursor", initCursor],
+      ["tilt", initCardTilt],
+      ["depth", initDepthScenes],
+      ["animations", initAnimations],
+    ].forEach(([name, initializer]) => {
+      runInitializer(name, initializer);
+    });
+    refreshScrollLayout();
   }
 
   if (document.readyState === "loading") {
